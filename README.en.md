@@ -17,7 +17,7 @@
 ## Why It's Built This Way — Tech Choice Q&A
 
 **Q. Why vanilla JS in a single HTML file?**
-The attraction of this project is the simulation itself, not the UI. Stripping out frameworks, build tools, and external libraries down to one file (`index.html`, about 1,500 lines) means anyone can run it offline with a single double-click. Zero dependencies was both a demo-accessibility feature and a constraint: rendering (Canvas 2D), the neural network, and spatial partitioning are all written from scratch.
+The attraction of this project is the simulation itself, not the UI. Stripping out frameworks, build tools, and external libraries down to one file (`index.html`, about 1,700 lines) means anyone can run it offline with a single double-click. Zero dependencies was both a demo-accessibility feature and a constraint: rendering (Canvas 2D), the neural network, and spatial partitioning are all written from scratch.
 
 **Q. Why does the neural network have only 137 weights?**
 The architecture is a fully connected network of 12 inputs (direction/distance/size/diet of the nearest food and neighbor, own state, etc.) → 9 hidden → 2 outputs (turn, thrust), which with biases is `9×(12+1) + 2×(9+1) = 137` weights. Hundreds of creatures have to run a forward pass every tick, so it must be small to stay real-time — and above all, the point was to show that "even a brain this small learns to hunt with no training, from selection pressure alone", so it was deliberately kept minimal.
