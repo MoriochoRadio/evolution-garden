@@ -4,279 +4,340 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>진화의 정원 — 신경망 생태계 시뮬레이터</title>
-<meta name="description" content="137개 가중치의 작은 신경망을 가진 생명체들이 돌연변이와 자연선택만으로 사냥을 배우고 종으로 갈라지는 인공생명 시뮬레이터. 설치 없이 브라우저에서 바로 실행됩니다.">
+<meta name="description" content="137개 가중치의 작은 신경망을 가진 생명체들이 돌연변이와 자연선택만으로 먹이를 찾고 종으로 갈라지는 인공생명 시뮬레이터. 설치 없이 브라우저에서 바로 실행됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="진화의 정원">
+<meta property="og:title" content="진화의 정원 — 신경망 생태계 시뮬레이터">
+<meta property="og:description" content="아무도 가르치지 않은 작은 뇌들이 먹이 찾는 법을 물려받아 퍼뜨립니다. 브라우저에서 바로 지켜보세요.">
+<meta property="og:url" content="https://moriochoradio.github.io/evolution-garden/">
+<meta property="og:image" content="https://moriochoradio.github.io/evolution-garden/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1b1e" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M26 16 9 25l4-9-4-9z' fill='%23f4f4f5'/%3E%3Ccircle cx='16.5' cy='16' r='3.2' fill='%235a97f7'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1a1c19" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://moriochoradio.github.io/evolution-garden/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e3ead6'/%3E%3Cg transform='translate(15 17) rotate(-40)'%3E%3Cpath d='M3.8 -5.5L6.1 -11.3M-0.5 -5.5L-1.6 -11.3M-4.9 -5.5L-5 -11.3M8.3 -1.8Q12.4 -2.2 13.8 -5M3.8 5.5L4 11.3M-0.5 5.5L0.5 11.3M-4.9 5.5L-7.2 11.3M8.3 1.8Q12.4 2.2 13.8 5' fill='none' stroke='%232459c4' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='-1.3' rx='8.7' ry='7.9' fill='%232459c4'/%3E%3Cellipse cx='7' rx='3.6' ry='4.1' fill='%232459c4'/%3E%3Cpath d='M3.5 -6.5Q4.9 0 3.5 6.5M4.2 0H-8.9' fill='none' stroke='%23e3ead6' stroke-width='0.9'/%3E%3C/g%3E%3C/svg%3E">
 <!-- 글꼴: Pretendard (인터넷이 없으면 시스템 글꼴로 대신 그린다 — 파일 하나로 오프라인 실행은 그대로) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   /* ── 토큰 ──
-     바탕·패널·글자는 무채색 한 줄기로 조용히 두고, 색은 정원 안(생명체·먹이)과 그래프에만 쓴다.
-     데이터 색 4개(초식·육식·식물·사체)는 화면 어디서나 같은 뜻이다. */
+     버튼·패널·글자는 무채색으로 조용히 두고, 색은 정원과 그래프에만 쓴다.
+     초식 파랑 · 육식 빨강 · 식물 초록 · 사체 갈색은 화면 어디서나 같은 뜻이다. */
   :root{
-    --bg:#f5f5f6;        /* 페이지 */
-    --surface:#ffffff;   /* 패널·도구 막대 */
-    --raised:#efeff1;    /* 눌린 버튼·입력 바탕 */
-    --ground:#e7e8ea;    /* 정원 바깥 */
-    --arena:#fbfbfb;     /* 정원(세계) */
-    --dot:rgba(24,24,27,.22);
-    --ink:#18181b; --ink-2:#52525b; --ink-3:#6b6b73;
-    --line:rgba(24,24,27,.10); --line-2:rgba(24,24,27,.18);
-    --primary:#18181b; --on-primary:#ffffff;
-    --herb:#2f6bd0; --carn:#bf2f45; --plant:#7fb23a; --meat:#8a5a3c;
+    --surface:#ffffff;   /* 패널·조작 줄 */
+    --raised:#f0f1ee;    /* 눌린 버튼·입력 바탕 */
+    --ground:#dfe4d6;    /* 정원 바깥 */
+    --soil:#f3f5ef;      /* 정원 흙 */
+    --grass:#c4d9a2;     /* 풀이 우거진 자리 */
+    --ink:#191b18; --ink-2:#51554e; --ink-3:#696d65;
+    --line:rgba(25,27,24,.10); --line-2:rgba(25,27,24,.18);
+    --primary:#191b18; --on-primary:#ffffff;
+    --herb:#2459c4; --carn:#b3203a; --plant:#6b982a; --meat:#8a4a1e;
+    --pos:#7a55c7; --neg:#c96a12;   /* 신경망 신호의 양·음 — 생명체 색과 겹치지 않게 따로 둔다 */
     --danger:#b42318;
-    --shadow:0 1px 2px rgba(24,24,27,.06), 0 6px 20px rgba(24,24,27,.07);
+    --shadow:0 1px 2px rgba(25,27,24,.08), 0 8px 24px rgba(25,27,24,.12);
     --sans:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
     --r-ctl:10px; --r-box:14px;
     --ease:cubic-bezier(.22,1,.36,1);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#151618; --surface:#1a1b1e; --raised:#26272b;
-      --ground:#0f1012; --arena:#17181b; --dot:rgba(236,236,238,.13);
-      --ink:#ececee; --ink-2:#a9a9b1; --ink-3:#8e8e97;
-      --line:rgba(236,236,238,.09); --line-2:rgba(236,236,238,.17);
-      --primary:#ececee; --on-primary:#18181b;
-      --herb:#5a97f7; --carn:#f46a6a; --plant:#4a9433; --meat:#b07a55;
+      --surface:#1a1c19; --raised:#282b26;
+      --ground:#0d0f0c; --soil:#161a15; --grass:#29401d;
+      --ink:#ebede8; --ink-2:#adb1a8; --ink-3:#92968d;
+      --line:rgba(235,237,232,.10); --line-2:rgba(235,237,232,.18);
+      --primary:#ebede8; --on-primary:#191b18;
+      --herb:#5a97f7; --carn:#f0666a; --plant:#469230; --meat:#d39a4e;
+      --pos:#a78bea; --neg:#e08a3c;
       --danger:#ff8a7a;
-      --shadow:0 0 0 1px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.35);
+      --shadow:0 0 0 1px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.45);
     }
   }
 
   *,*::before,*::after{box-sizing:border-box;}
   html,body{height:100%; margin:0;}
-  body{overflow:hidden; background:var(--bg); color:var(--ink); font:15px/1.6 var(--sans); word-break:keep-all; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; font-feature-settings:"ss06";}
+  body{overflow:hidden; background:var(--surface); color:var(--ink); font:15px/1.6 var(--sans); word-break:keep-all; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;}
   h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0; padding:0;}
-  button,input,select{font:inherit; color:inherit; letter-spacing:inherit;}
-  button{-webkit-user-select:none; user-select:none;}
+  ol,ul{list-style:none;}
+  button,input{font:inherit; color:inherit; letter-spacing:inherit;}
+  button{-webkit-user-select:none; user-select:none; cursor:pointer;}
+  [hidden]{display:none !important;}
   :focus-visible{outline:2px solid var(--herb); outline-offset:2px; border-radius:6px;}
   .vh{position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
   svg.i{width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
-  .num,b{font-variant-numeric:tabular-nums;}
+  b,output,.num{font-variant-numeric:tabular-nums;}
+  b{font-weight:600;}
   *{scrollbar-width:thin; scrollbar-color:var(--line-2) transparent;}
 
   #app{display:grid; grid-template-rows:auto minmax(0,1fr); height:100vh; height:100dvh;}
 
-  /* ── 머리 막대: 이름과 소스만 ── */
-  .bar{display:flex; align-items:center; gap:16px; min-height:52px; padding:4px 16px; padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); background:var(--surface); border-bottom:1px solid var(--line);}
+  /* ── 머리 막대 ── */
+  .bar{display:flex; align-items:center; gap:12px; min-height:48px; padding:0 max(8px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); border-bottom:1px solid var(--line);}
   .brand{display:flex; align-items:center; gap:10px; min-width:0; margin-right:auto;}
-  .mark{width:22px; height:22px; flex:none;}
+  .mark{width:28px; height:20px; flex:none;}
   .brand h1{font-size:16px; font-weight:650; line-height:1.2; white-space:nowrap;}
-  .brand p{font-size:13px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-left:12px; border-left:1px solid var(--line-2); margin-left:2px;}
-  .src{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 10px; border-radius:var(--r-ctl); color:var(--ink-2); text-decoration:none; font-size:14px; transition:background-color .15s var(--ease), color .15s var(--ease);}
+  .brand p{font-size:14px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-left:4px;}
+  .src{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border-radius:var(--r-ctl); color:var(--ink-2); text-decoration:none; font-size:14px;}
   .src:hover{background:var(--raised); color:var(--ink);}
 
-  /* ── 재생 · 배속 (넓은 화면에선 도구 막대 안, 세로 모바일에선 머리 막대 안) ── */
-  .transport{display:flex; align-items:center; gap:4px;}
-  .btn-play{display:inline-grid; place-items:center; width:44px; height:44px; border:0; border-radius:var(--r-ctl); background:var(--primary); color:var(--on-primary); cursor:pointer; transition:transform .12s var(--ease), opacity .15s;}
-  .btn-play:active{transform:scale(.96);}
-  .btn-play .i{fill:currentColor; stroke:none; width:16px; height:16px;}
-  .seg{display:flex; gap:2px;}
-  .seg button{min-width:44px; height:44px; padding:0 6px; border:0; border-radius:var(--r-ctl); background:transparent; color:var(--ink-3); font-size:14px; font-weight:550; font-variant-numeric:tabular-nums; cursor:pointer; transition:background-color .15s var(--ease), color .15s var(--ease);}
-  .seg button:hover{color:var(--ink); background:var(--raised);}
-  .seg button[aria-pressed="true"]{color:var(--ink); background:var(--raised); box-shadow:inset 0 0 0 1px var(--line);}
+  /* ── 본문: 정원 / 조작 줄 / 역사 줄, 오른쪽에 패널 ── */
+  main{display:grid; min-height:0;
+    grid-template:"arena panel" minmax(0,1fr) "ctl panel" 52px "time panel" 108px / minmax(0,1fr) clamp(320px, 26vw, 400px);}
+  main.wide{grid-template:"arena" minmax(0,1fr) "ctl" 52px "time" 108px / minmax(0,1fr);}
+  main.wide .panel{display:none;}
 
-  /* ── 본문 ── */
-  main{display:grid; grid-template-columns:minmax(0,1fr) clamp(320px, 27vw, 380px); min-height:0;}
-
-  /* 정원: 화면의 주인공. 위에 뜨는 것은 범례·시계·도구 막대·확대 버튼뿐 */
-  .arena{position:relative; min-width:0; min-height:0; background:var(--ground); overflow:hidden; container-type:inline-size; container-name:arena;}
-  #world{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:default;}
+  .arena,.panel{contain:strict;}
+  .time,.ctl{contain:layout;}
+  .tp{contain:strict;}
+  .tally{contain:layout;}
+  .arena{grid-area:arena; position:relative; min-width:0; min-height:0; background:var(--ground); overflow:hidden;}
+  #world{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+  #world.over{cursor:pointer;}
   #world.tool-plant,#world.tool-zap{cursor:crosshair;}
   #world:focus-visible{outline-offset:-3px;}
-  .float{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-box); box-shadow:var(--shadow);}
+  /* 도구를 바꾸면 잠깐 뜨는 한 줄, 멈췄을 때 표시 */
+  .hint{position:absolute; left:50%; bottom:12px; transform:translateX(-50%); max-width:calc(100% - 24px); padding:6px 14px; font-size:14px; line-height:1.45; border-radius:var(--r-ctl); background:var(--surface); box-shadow:var(--shadow); pointer-events:none; transition:opacity .25s var(--ease);}
+  .hint.out{opacity:0;}
+  .stopped{position:absolute; left:12px; top:12px; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; font-size:13px; font-weight:600; border-radius:8px; background:var(--surface); box-shadow:var(--shadow); pointer-events:none;}
+  .stopped svg{width:12px; height:12px; fill:currentColor;}
 
-  .hud{position:absolute; top:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none;}
-  .legend{display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 14px; font-size:13px; color:var(--ink-2); border-radius:12px;}
-  .legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
-  .legend b{color:var(--ink); font-weight:600;}
-  .g{width:16px; height:16px; flex:none; overflow:visible;}
-  .clock{display:flex; align-items:center; gap:14px; padding:8px 14px; font-size:13px; color:var(--ink-3); border-radius:12px;}
-  .clock span{white-space:nowrap;}
-  .clock b{color:var(--ink); font-weight:600;}
-  .clock .paused{color:var(--ink); font-weight:600; display:inline-flex; align-items:center; gap:6px;}
-  .tp > .clock{display:flex; flex-wrap:wrap; gap:4px 20px; padding:0 0 16px; margin-bottom:20px; border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none; background:none; font-size:13.5px;}
-  .tp > .clock .pop{display:inline;}
-  .clock .paused[hidden]{display:none;}
-  .clock .paused::before{content:""; width:8px; height:8px; border-radius:2px; background:var(--ink-2);}
+  /* 조작 줄 */
+  .ctl{grid-area:ctl; display:flex; align-items:center; gap:4px; min-width:0; padding:0 8px; border-top:1px solid var(--line);}
+  .ctl > .sep{width:1px; height:24px; margin:0 6px; background:var(--line-2); flex:none;}
+  .grp{display:flex; align-items:center; gap:2px;}
+  .grp button{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; height:44px; padding:0 10px; border:0; border-radius:var(--r-ctl); background:transparent; color:var(--ink-2); font-size:14px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap; transition:background-color .15s var(--ease), color .15s var(--ease);}
+  .grp button:hover{background:var(--raised); color:var(--ink);}
+  .grp button[aria-pressed="true"]{background:var(--raised); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line-2);}
+  .grp button:disabled{opacity:.35; cursor:default; background:none;}
+  .grp .play{background:var(--primary); color:var(--on-primary); padding:0;}
+  .grp .play:hover{background:var(--primary); color:var(--on-primary); opacity:.88;}
+  .grp .play .i{fill:currentColor; stroke:none; width:16px; height:16px;}
+  .tool[data-t="plant"][aria-pressed="true"] .i{color:var(--plant);}
+  .tool[data-t="zap"][aria-pressed="true"] .i{color:var(--carn);}
+  .view{margin-left:auto;}
+  .view .ico{padding:0;}
 
-  .hint{position:absolute; left:50%; transform:translateX(-50%); bottom:84px; max-width:calc(100% - 24px); padding:6px 12px; font-size:13px; color:var(--ink-2); border-radius:999px; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:opacity .2s var(--ease);}
-  .hint b{color:var(--ink); font-weight:600;}
-  .hint[hidden]{display:none;}
+  /* 역사 줄: 처음부터 지금까지. 오른쪽 숫자가 범례이자 현재 수 */
+  .time{grid-area:time; position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; min-width:0; padding:6px 16px 0 0; border-top:1px solid var(--line);}
+  #timeChart{display:block; width:100%; height:100%; min-height:0; touch-action:pan-y; cursor:crosshair;}
+  .plot{position:relative; min-width:0; min-height:0;}
+  .tally{align-self:start; width:104px; font-size:13px; line-height:20px; color:var(--ink-2);}
+  .tally div{display:grid; grid-template-columns:18px 1fr auto; align-items:center; gap:6px;}
+  .tally dt{display:contents;}
+  .tally dd{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .tally svg{width:18px; height:12px;}
 
-  .dock{position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:4px;}
-  .dock .sep{width:1px; align-self:stretch; margin:8px 4px; background:var(--line-2);}
-  .tools{display:flex; gap:2px;}
-  .tools button,.zoom button{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; height:44px; padding:0 12px; border:0; border-radius:var(--r-ctl); background:transparent; color:var(--ink-2); font-size:14px; cursor:pointer; transition:background-color .15s var(--ease), color .15s var(--ease);}
-  .tools button:hover,.zoom button:hover{background:var(--raised); color:var(--ink);}
-  .tools button[aria-pressed="true"]{background:var(--raised); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line);}
-  .tools button[data-t="zap"][aria-pressed="true"]{color:var(--carn);}
-  .tools button[data-t="plant"][aria-pressed="true"] .i{color:var(--plant);}
-  .zoom{position:absolute; right:16px; bottom:16px; display:flex; flex-direction:column; padding:4px; gap:2px;}
-  .zoom button{padding:0;}
-
-  /* 정원이 좁으면 도구는 아이콘만, 도구 막대는 왼쪽으로 */
-  @container arena (max-width: 720px){
-    .tools button span{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
-    .tools button{padding:0;}
-    .dock{left:12px; transform:none; bottom:12px;}
-    .zoom{right:12px; bottom:12px; flex-direction:row;}
-    .hint{left:12px; transform:none; bottom:72px;}
-  }
-  /* 재생·배속까지 든 도구 막대가 확대 버튼과 겹치지 않게, 좁으면 확대 버튼을 세로로 */
-  @container arena (max-width: 600px){
-    .dock-transport .zoom{flex-direction:column;}
-  }
+  .tip{position:absolute; z-index:3; min-width:128px; max-width:240px; padding:8px 10px; font-size:13px; line-height:1.5; background:var(--surface); border-radius:var(--r-ctl); box-shadow:var(--shadow); pointer-events:none;}
+  .tip .t{color:var(--ink-3);}
+  .tip .ev{margin-bottom:2px; font-weight:500;}
+  .tip div{display:flex; align-items:center; gap:8px; white-space:nowrap;}
+  .tip i{width:10px; height:2px; border-radius:1px; flex:none;}
+  .tip b{margin-left:auto; padding-left:12px;}
+  .plot > .tip{bottom:calc(100% + 10px);}
 
   /* ── 패널 ── */
-  .panel{display:flex; flex-direction:column; min-height:0; background:var(--surface); border-left:1px solid var(--line);}
-  .tabs{display:flex; gap:4px; padding:8px 12px 0; border-bottom:1px solid var(--line);}
-  .tabs button{position:relative; flex:1; min-height:44px; border:0; background:none; color:var(--ink-3); cursor:pointer; font-size:14px; font-weight:550; border-radius:var(--r-ctl) var(--r-ctl) 0 0; transition:color .15s var(--ease);}
+  .panel{grid-area:panel; display:flex; flex-direction:column; min-height:0; min-width:0; border-left:1px solid var(--line);}
+  .tabs{display:flex; flex:none; padding:0 12px; border-bottom:1px solid var(--line);}
+  .tabs button{position:relative; flex:1; min-height:44px; border:0; background:none; color:var(--ink-3); font-size:14px; font-weight:500;}
   .tabs button:hover{color:var(--ink);}
-  .tabs button[aria-selected="true"]{color:var(--ink);}
-  .tabs button[aria-selected="true"]::after{content:""; position:absolute; left:12px; right:12px; bottom:-1px; height:2px; border-radius:2px; background:var(--ink);}
-  .tp{flex:1; min-height:0; overflow-y:auto; padding:20px 20px 32px; overscroll-behavior:contain;}
-  .tp[hidden]{display:none;}
-
-  .block + .block{margin-top:24px; padding-top:24px; border-top:1px solid var(--line);}
-  .block h2{font-size:15px; font-weight:600; line-height:1.4;}
-  .block .cap{font-size:13px; line-height:1.55; color:var(--ink-3); margin-top:2px;}
-  .chart-wrap{position:relative; margin-top:12px;}
+  .tabs button[aria-selected="true"]{color:var(--ink); font-weight:600;}
+  .tabs button[aria-selected="true"]::after{content:""; position:absolute; left:12px; right:12px; bottom:-1px; height:2px; background:var(--ink);}
+  .tp{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:20px 20px 32px; overscroll-behavior:contain;}
+  .tp:focus-visible{outline-offset:-3px;}
+  .cap{font-size:13px; line-height:1.55; color:var(--ink-3);}
+  .block{margin-top:20px; padding-top:20px; border-top:1px solid var(--line);}
+  .block h3,.set h2,.guide h2{font-size:15px; font-weight:600; line-height:1.45;}
+  .chart-wrap{position:relative; margin-top:10px;}
   canvas.chart{display:block; width:100%;}
-  #popChart{touch-action:pan-y; cursor:crosshair;}
-  .tip{position:absolute; top:0; z-index:2; min-width:124px; padding:8px 10px; font-size:12.5px; line-height:1.5; background:var(--surface); border:1px solid var(--line-2); border-radius:10px; box-shadow:var(--shadow); pointer-events:none;}
-  .tip[hidden]{display:none;}
-  .tip .t{color:var(--ink-3); margin-bottom:2px;}
-  .tip div{display:flex; align-items:center; gap:8px;}
-  .tip i{width:10px; height:2px; border-radius:1px; flex:none;}
-  .tip b{margin-left:auto; font-weight:600; padding-left:12px;}
-  .keyrow{display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px; font-size:12.5px; color:var(--ink-3);}
-  .keyrow span{display:inline-flex; align-items:center; gap:6px;}
-  .keyrow i{display:inline-block; flex:none;}
-  .keyrow i.ln{width:14px; height:2px; border-radius:1px;}
-  .keyrow i.dt{width:8px; height:8px; border-radius:50%;}
 
-  #log{list-style:none; margin-top:8px; font-size:13.5px;}
-  #log li{display:grid; grid-template-columns:8px 64px minmax(0,1fr); align-items:baseline; gap:10px; padding:7px 0;}
-  #log li + li{border-top:1px solid var(--line);}
-  #log .t{text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-3); font-size:12.5px;}
-  #log .m{color:var(--ink); line-height:1.5;}
-  #log .k{width:8px; height:8px; border-radius:50%; background:var(--line-2); align-self:center;}
-  #log .k.extinct,#log .k.zap{background:var(--carn);} #log .k.food{background:var(--plant);} #log .k.milestone{background:var(--herb);} #log .k.start,#log .k.load{background:var(--ink-3);}
-
-  /* 관찰 */
-  .empty{padding:32px 4px; text-align:center;}
-  .empty canvas{display:block; margin:0 auto 16px; width:56px; height:56px;}
-  .empty strong{display:block; font-size:16px; font-weight:600; margin-bottom:6px;}
-  .empty span{display:block; font-size:14px; color:var(--ink-2); line-height:1.65; max-width:30ch; margin:0 auto;}
-  .empty .btn{margin-top:20px;}
-  .insp-head{display:grid; grid-template-columns:48px minmax(0,1fr) 44px; align-items:center; gap:12px;}
-  #inspGlyph{width:48px; height:48px; border-radius:12px; background:var(--arena); box-shadow:inset 0 0 0 1px var(--line);}
-  #insp-title{font-size:18px; font-weight:650; line-height:1.3;}
-  #insp-sub{font-size:13.5px; color:var(--ink-2);}
-  .icon-btn{display:inline-grid; place-items:center; width:44px; height:44px; border:0; border-radius:var(--r-ctl); background:transparent; color:var(--ink-3); cursor:pointer;}
-  .icon-btn:hover{background:var(--raised); color:var(--ink);}
-  .switch{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; margin-top:12px; padding:0 2px; font-size:14px; cursor:pointer; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
-  .switch input{appearance:none; -webkit-appearance:none; position:relative; width:36px; height:22px; margin:0; flex:none; border-radius:11px; background:var(--line-2); cursor:pointer; transition:background-color .18s var(--ease);}
-  .switch input::after{content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.25); transition:transform .18s var(--ease);}
-  .switch input:checked{background:var(--ink);}
-  .switch input:checked::after{transform:translateX(14px);}
-  .vitals{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:16px 0 0;}
-  .vitals div{padding:10px 12px; border-radius:var(--r-ctl); background:var(--raised);}
-  .vitals dt{font-size:12.5px; color:var(--ink-3);}
-  .vitals dd{font-size:20px; font-weight:600; line-height:1.3; font-variant-numeric:tabular-nums;}
-  .energy{margin-top:12px;}
-  .row-lbl{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13.5px; color:var(--ink-2);}
-  .row-lbl b{color:var(--ink); font-weight:600;}
-  .bar-e{height:6px; margin-top:6px; border-radius:3px; background:var(--raised); overflow:hidden;}
-  .bar-e i{display:block; height:100%; width:0; border-radius:3px; background:var(--plant);}
-  .insp h3{font-size:15px; font-weight:600; margin:28px 0 2px;}
-  .insp .cap{font-size:13px; color:var(--ink-3); line-height:1.55;}
-  .trait{margin-top:14px;}
-  .track{position:relative; height:16px; margin-top:4px;}
-  .track::before{content:""; position:absolute; left:0; right:0; top:7px; height:2px; border-radius:1px; background:var(--line);}
-  .track .band{position:absolute; top:5px; height:6px; border-radius:3px; background:var(--line-2);}
-  .track .med{position:absolute; top:3px; width:2px; height:10px; margin-left:-1px; border-radius:1px; background:var(--ink-3);}
-  .track .me{position:absolute; top:2px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 2px var(--surface);}
-  .track.diet::before{background:linear-gradient(90deg, var(--herb), var(--carn)); opacity:.55;}
-  .track-ends{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-3); margin-top:2px;}
-
-  /* 설정 */
-  .set h2{font-size:15px; font-weight:600; margin:0 0 4px;}
-  .set h2:not(:first-child){margin-top:28px; padding-top:24px; border-top:1px solid var(--line);}
-  .field{padding:10px 0 6px;}
-  .field .row-lbl label{font-size:14px; font-weight:500; color:var(--ink);}
-  .field output{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums;}
-  .field .help{font-size:13px; color:var(--ink-3); line-height:1.55;}
-  input[type=range]{-webkit-appearance:none; appearance:none; display:block; width:100%; height:32px; margin:2px 0; background:transparent; cursor:pointer;}
-  input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:2px; background:linear-gradient(var(--ink),var(--ink)) 0/var(--fill,50%) 100% no-repeat, var(--raised);}
-  input[type=range]::-moz-range-track{height:4px; border-radius:2px; background:var(--raised);}
-  input[type=range]::-moz-range-progress{height:4px; border-radius:2px; background:var(--ink);}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px; margin-top:-8px; border-radius:50%; background:var(--surface); border:0; box-shadow:0 0 0 1px var(--line-2), 0 1px 3px rgba(0,0,0,.2);}
-  input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:var(--surface); border:0; box-shadow:0 0 0 1px var(--line-2), 0 1px 3px rgba(0,0,0,.2);}
-  input[type=range]:focus-visible{outline-offset:0;}
-  .set .switch{border-bottom:0; margin-top:8px;}
-  .set .note{font-size:13px; color:var(--ink-3); line-height:1.55; margin-top:2px;}
-  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border:1px solid var(--line-2); border-radius:var(--r-ctl); background:var(--surface); color:var(--ink); cursor:pointer; font-size:14px; font-weight:500; transition:background-color .15s var(--ease), border-color .15s var(--ease);}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border:1px solid var(--line-2); border-radius:var(--r-ctl); background:var(--surface); color:var(--ink); font-size:14px; font-weight:500; white-space:nowrap; transition:background-color .15s var(--ease);}
   .btn:hover{background:var(--raised);}
   .btn .i{color:var(--ink-2);}
-  .btn:disabled{opacity:.5; cursor:not-allowed;}
-  .btn.danger{color:var(--danger);} .btn.danger .i{color:currentColor;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .btn.solid{background:var(--primary); color:var(--on-primary); border-color:transparent;}
+  .btn.solid:hover{opacity:.88;}
+  .btn.solid .i{color:currentColor;}
+  .btn.danger{color:var(--danger);}
+  .btn.danger .i{color:currentColor;}
+
+  /* 진화 탭 */
+  .gen{font-size:14px; color:var(--ink-2);}
+  .gen b{color:var(--ink);}
+  .story h2{margin-top:2px; font-size:19px; font-weight:650; line-height:1.4; letter-spacing:-.01em; text-wrap:balance;}
+  .story > p:last-of-type{margin-top:6px; font-size:14px; line-height:1.65; color:var(--ink-2); text-wrap:pretty;}
+  .story .btn{margin-top:12px;}
+
+  .skill{display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 20px; align-items:end;}
+  .skill h3,.skill .cap{grid-column:1/-1;}
+  .skill .big{font-size:36px; font-weight:650; line-height:72px; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .skill .big small{font-size:18px; font-weight:600; letter-spacing:0; margin-left:1px;}
+  .skill .chart-wrap{margin-top:0;}
+  .skill .cap{margin-top:4px;}
+
+  .fields{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+  .fields canvas{display:block; width:100%; aspect-ratio:540/420; border-radius:8px; background:var(--soil);}
+  .fields figcaption{display:flex; align-items:baseline; gap:6px; margin-top:6px; font-size:14px; color:var(--ink-2);}
+  .fields figcaption b{font-size:18px; color:var(--ink);}
+  .duel-foot{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; min-height:44px;}
+  .duel-foot p{font-size:14px; line-height:1.5; color:var(--ink-2);}
+  .duel-foot p.done{color:var(--ink); font-weight:600;}
+
+  .marks{margin-top:8px;}
+  .marks li{display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:36px; font-size:14px; line-height:1.4; color:var(--ink-3);}
+  .marks .ck{display:grid; place-items:center; width:18px; height:18px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--line-2);}
+  .marks .ck svg{width:12px; height:12px; fill:none; stroke:var(--on-primary); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; visibility:hidden;}
+  .marks li.done{color:var(--ink);}
+  .marks li.done .ck{background:var(--ink); box-shadow:none;}
+  .marks li.done .ck svg{visibility:visible;}
+  .marks .when{font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink-3);}
+
+  #dietChart{touch-action:pan-y; cursor:crosshair;}
+  #traitChart{touch-action:pan-y;}
+  #traitChart.over{cursor:pointer;}
+  #log{margin-top:6px; font-size:14px;}
+  #log li{display:grid; grid-template-columns:8px 60px minmax(0,1fr); align-items:baseline; gap:10px; padding:6px 0; line-height:1.5;}
+  #log .t{font-variant-numeric:tabular-nums; color:var(--ink-3); font-size:13px;}
+  #log .k{width:8px; height:8px; border-radius:50%; background:var(--ink-3); align-self:center;}
+  #log .zap{background:var(--carn);} #log .food{background:var(--plant);} #log .mark{background:var(--ink);}
+
+  /* 관찰 탭 */
+  .empty h2{font-size:17px; font-weight:650; line-height:1.4;}
+  .empty > p{margin-top:4px; font-size:14px; line-height:1.65; color:var(--ink-2);}
+  .empty .btn{margin-top:12px;}
+  .picks-h{margin-top:24px; font-size:14px; font-weight:600;}
+  .picks{margin-top:4px;}
+  .picks button{display:grid; grid-template-columns:36px minmax(0,1fr) auto 16px; align-items:center; gap:10px; width:100%; min-height:52px; padding:4px 4px 4px 0; border:0; border-top:1px solid var(--line); background:none; text-align:left; font-size:14px; line-height:1.4;}
+  .picks li:first-child button{border-top:0;}
+  .picks button:hover{background:var(--raised);}
+  .picks button:disabled{cursor:default; color:var(--ink-3); background:none;}
+  .picks canvas{width:36px; height:28px;}
+  .picks .v{font-size:13px; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .picks .i{width:16px; height:16px; color:var(--ink-3);}
+  .picks button:disabled .i{visibility:hidden;}
+
+  .insp-head{display:grid; grid-template-columns:56px minmax(0,1fr) 44px; align-items:center; gap:12px;}
+  #inspGlyph{width:56px; height:48px; border-radius:var(--r-ctl); background:var(--soil);}
+  .insp-head h2{font-size:18px; font-weight:650; line-height:1.3;}
+  .insp-head p{font-size:14px; color:var(--ink-2); line-height:1.4;}
+  .icon-btn{display:inline-grid; place-items:center; width:44px; height:44px; border:0; border-radius:var(--r-ctl); background:transparent; color:var(--ink-3);}
+  .icon-btn:hover{background:var(--raised); color:var(--ink);}
+  .doing{margin-top:12px; padding:10px 14px; border-radius:var(--r-ctl); background:var(--raised); font-size:14px; line-height:1.55; min-height:64px;}
+  .meters{margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .row-lbl{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; line-height:1.5; color:var(--ink-2);}
+  .row-lbl b{color:var(--ink);}
+  .bar-e{height:6px; margin-top:4px; border-radius:3px; background:var(--raised); overflow:hidden;}
+  .bar-e i{display:block; height:100%; width:0; border-radius:3px; background:var(--ink-2);}
+  .switch{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; font-size:14px; cursor:pointer;}
+  .switch input{appearance:none; -webkit-appearance:none; position:relative; width:40px; height:24px; margin:0; flex:none; border-radius:12px; background:var(--ink-3); cursor:pointer; transition:background-color .18s var(--ease);}
+  .switch input::after{content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--surface); transition:transform .18s var(--ease);}
+  .switch input:checked{background:var(--ink);}
+  .switch input:checked::after{transform:translateX(16px);}
+  .insp .switch{margin-top:8px;}
+  .keyrow{display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px; font-size:13px; color:var(--ink-3);}
+  .keyrow span{display:inline-flex; align-items:center; gap:6px;}
+  .keyrow i{display:inline-block; flex:none;}
+  .keyrow i.ln{width:14px; height:3px; border-radius:1px;}
+  .keyrow i.dt{width:10px; height:10px; border-radius:50%; background:var(--ink);}
+  .keyrow i.bd{width:18px; height:6px; border-radius:3px; background:var(--line-2);}
+  .trait{margin-top:12px;}
+  .track{position:relative; height:16px; margin-top:2px;}
+  .track::before{content:""; position:absolute; left:0; right:0; top:7px; height:2px; border-radius:1px; background:var(--line);}
+  .track .band{position:absolute; top:5px; height:6px; border-radius:3px; background:var(--line-2);}
+  .track .me{position:absolute; top:2px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 2px var(--surface);}
+
+  /* 실험 탭 */
+  .presets{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .presets button{min-height:60px; padding:8px 14px; border:1px solid var(--line-2); border-radius:var(--r-ctl); background:var(--surface); text-align:left; font-size:13px; line-height:1.45; color:var(--ink-3); transition:background-color .15s var(--ease);}
+  .presets button strong{display:block; font-size:14px; font-weight:600; color:var(--ink);}
+  .presets button:hover{background:var(--raised);}
+  .presets button[aria-pressed="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink);}
+  .set h2:not(:first-child){margin-top:20px; padding-top:20px; border-top:1px solid var(--line);}
+  .h-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding-top:12px; border-top:1px solid var(--line); min-height:56px;}
+  .set .h-row h2{margin:0; padding:0; border:0;}
+  .link{min-height:44px; padding:0 4px; border:0; background:none; font-size:14px; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px;}
+  .link:hover{color:var(--ink);}
+  .field{padding:8px 0 4px;}
+  .field label{color:var(--ink); font-weight:500;}
+  .field output{font-weight:600; color:var(--ink);}
+  .rng{position:relative;}
+  .rng::after{content:""; position:absolute; left:calc(10px + (100% - 20px) * var(--def, .5)); bottom:0; width:2px; height:6px; margin-left:-1px; border-radius:1px; background:var(--ink-3); pointer-events:none;}
+  input[type=range]{-webkit-appearance:none; appearance:none; display:block; width:100%; height:36px; margin:0; background:transparent; cursor:pointer; touch-action:pan-y;}
+  input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:2px; background:linear-gradient(var(--ink),var(--ink)) 0/var(--fill,50%) 100% no-repeat, var(--line-2);}
+  input[type=range]::-moz-range-track{height:4px; border-radius:2px; background:var(--line-2);}
+  input[type=range]::-moz-range-progress{height:4px; border-radius:2px; background:var(--ink);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px; margin-top:-8px; border-radius:50%; background:var(--surface); border:2px solid var(--ink);}
+  input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:var(--surface); border:2px solid var(--ink);}
+  .set .switch{margin-top:8px;}
   .btn-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
-  #fileStatus{font-size:13.5px; min-height:1.6em; margin-top:12px; color:var(--ink-2);}
+  #fileStatus{font-size:14px; margin-top:10px; color:var(--ink-2);}
+  #fileStatus:empty{display:none;}
   #fileStatus.err{color:var(--danger);}
 
-  /* 가이드 */
-  .guide{line-height:1.75; max-width:62ch;}
-  .guide h2{font-size:15px; font-weight:600; margin:28px 0 6px;}
-  .guide h2:first-child{margin-top:0;}
-  .guide p{margin:0 0 10px; color:var(--ink-2);}
-  .guide ol{margin:0 0 10px; padding-left:1.3em; color:var(--ink-2);}
-  .guide li{margin:0 0 8px;}
-  .guide b{font-weight:600; color:var(--ink);}
-  .guide .sw{display:inline-block; width:10px; height:10px; border-radius:50%; margin:0 3px 0 1px; vertical-align:-1px;}
-  .guide dl{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:14px; color:var(--ink-2); align-items:center;}
-  .guide dt{display:flex; gap:4px; justify-content:flex-end;}
-  .guide .src-line{margin-top:28px; padding-top:20px; border-top:1px solid var(--line); font-size:14px;}
-  .guide .src-line a{color:var(--ink); text-underline-offset:3px;}
-  kbd{display:inline-block; min-width:24px; font:inherit; font-size:12.5px; line-height:20px; text-align:center; padding:0 6px; border:1px solid var(--line-2); border-bottom-width:2px; border-radius:6px; background:var(--surface); color:var(--ink);}
+  /* 도움말 탭 */
+  .guide h2:not(:first-child){margin-top:24px;}
+  .guide p{margin-top:6px; font-size:14px; line-height:1.7; color:var(--ink-2);}
+  .key{margin-top:8px;}
+  .key li{display:grid; grid-template-columns:28px minmax(0,1fr); gap:10px; align-items:center; min-height:32px; font-size:14px; line-height:1.5; color:var(--ink-2);}
+  .key svg{width:28px; height:18px;}
+  .keys{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin-top:10px; font-size:14px; color:var(--ink-2); align-items:center;}
+  .keys dt{display:flex; gap:4px;}
+  kbd{display:inline-block; min-width:24px; font:inherit; font-size:13px; line-height:22px; text-align:center; padding:0 6px; border:1px solid var(--line-2); border-radius:6px; color:var(--ink);}
+  .guide a{color:var(--ink); text-underline-offset:3px;}
 
-  /* ── 세로 화면(폰·세로 태블릿): 정원 위, 패널 아래. 재생·배속은 머리 막대로 ── */
+  /* 되돌리기 알림, 파일 끌어다 놓기 */
+  .toast{position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:9; display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100vw - 24px); min-height:48px; padding:2px 6px 2px 16px; border-radius:var(--r-box); background:var(--ink); color:var(--surface); font-size:14px; line-height:1.45; box-shadow:var(--shadow);}
+  .toast button{min-height:44px; padding:0 12px; border:0; background:none; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; white-space:nowrap;}
+  .toast button:focus-visible{outline-color:currentColor; outline-offset:-4px;}
+  .toast button[hidden] + span{padding-right:10px;}
+  .drop{position:fixed; inset:0; z-index:10; display:grid; place-items:center; padding:24px; background:color-mix(in srgb, var(--surface) 88%, transparent); pointer-events:none; font-size:17px; font-weight:600;}
+
+  /* ── 폭이 좁은 데스크톱·태블릿: 버튼 이름을 접는다 ── */
+  @media (max-width: 1240px){ .view .lbl{display:none;} .view button{padding:0;} }
+  @media (max-width: 1040px){ .brand p{display:none;} .tool .lbl{display:none;} .tool{padding:0;} }
+
+  /* ── 세로 화면(폰·세로 태블릿): 정원이 화면 폭을 꽉 채우고 그 아래로 조작·역사·패널. 보기 버튼은 머리 막대로 ── */
   @media (max-width: 899px) and (orientation: portrait){
-    main{grid-template-columns:1fr; grid-template-rows:clamp(280px, calc(100vw / 1.5 + 112px), 58dvh) minmax(0,1fr);}
+    main,main.wide{grid-template:"arena" min(66.67vw, 46dvh) "ctl" 52px "time" 100px "panel" minmax(0,1fr) / minmax(0,1fr);}
+    main.wide .panel{display:flex;}
     .panel{border-left:0; border-top:1px solid var(--line);}
-    .tabs{position:sticky; top:0;}
-  }
-  @media (max-width: 899px){
+    .src,#btnPanel{display:none !important;}
     .brand p{display:none;}
+    .ctl{justify-content:space-between; padding:0 4px;}
+    .ctl > .sep{display:none;}
+    .ctl .grp{gap:0;}
+    .ctl .grp button{padding:0 4px;}
   }
   @media (max-width: 560px){
-    body{font-size:15px;}
-    .bar{gap:8px; padding-top:4px; padding-bottom:4px; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right));}
-    .src{display:none;}
-    .seg button{padding:0 4px;}
-    .hud{top:8px; left:8px; right:8px; gap:6px;}
-    .legend{gap:2px 12px; padding:6px 10px; font-size:12.5px;}
-    .clock{gap:10px; padding:6px 10px; font-size:12.5px;}
-    .clock .pop{display:none;}
+    .bar{padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(4px, env(safe-area-inset-right)); gap:4px;}
+    .bar .grp{gap:0;}
+    .time{padding-right:12px;}
+    .tally{width:92px;}
     .tp{padding:16px 16px 28px;}
-    .tabs{padding:4px 8px 0;}
   }
-  @media (max-width: 374px){
-    .brand h1{font-size:15px;}
-    .mark{display:none;}
+  @media (max-width: 345px){ .brand .mark{display:none;} .ctl .grp button{min-width:0; padding:0 9px;} .ctl .grp .play{min-width:40px;} }
+
+  /* ── 가로로 눕힌 폰: 머리 막대를 접고, 역사 줄은 오른쪽 위로 ── */
+  @media (max-height: 500px) and (orientation: landscape){
+    .bar{position:absolute; width:1px; height:1px; min-height:0; overflow:hidden; clip:rect(0 0 0 0); padding:0; border:0;}
+    #app{grid-template-rows:minmax(0,1fr);}
+    main,main.wide{grid-template:"arena time" 88px "arena panel" minmax(0,1fr) "ctl panel" 48px / minmax(0,1fr) clamp(260px, 35vw, 340px);}
+    main.wide .panel{display:flex;}
+    .time{border-top:0; border-left:1px solid var(--line); border-bottom:1px solid var(--line); padding:4px 10px 0 0;}
+    .tally{line-height:19px;}
+    .ctl{padding:0 4px 0 max(4px, env(safe-area-inset-left)); gap:0;}
+    .ctl > .sep{display:none;}
+    .ctl .grp{gap:0;}
+    .ctl .grp button{padding:0 2px;}
+    .tool .lbl{display:none;}
+    #btnColor,#btnPanel{display:none;}
+    .tabs button{min-height:44px;}
+    .tp{padding:14px 14px 24px;}
   }
-  @media (max-width: 340px){
-    .seg button{min-width:40px;}
-  }
-  /* 가로로 눕힌 폰: 높이가 귀하다 */
-  @media (max-height: 500px){
-    .bar{min-height:44px; padding-top:0; padding-bottom:0;}
-    .brand p{display:none;}
-  }
+  @media (max-height: 500px) and (orientation: landscape) and (max-width: 740px){ #zIn,#zOut{display:none;} }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{transition:none !important; scroll-behavior:auto !important;} }
 </style>
 </head>
@@ -287,188 +348,231 @@
   <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3.5 18.5 10l-6 1.6L10 18z"/><path d="m12.6 11.7 5 5"/></symbol>
   <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5z"/><path d="M12 14.5c0-3-2-5-5.5-5 0 3.5 2 5 5.5 5z"/><path d="M7.5 20h9"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></symbol>
+  <symbol id="i-family" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="18.5" r="2.2"/><circle cx="18.5" cy="18.5" r="2.2"/><path d="M12 7.2V12M5.5 16.3V12h13v4.3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 12 12"><path d="m2.5 6.3 2.3 2.3 4.7-5"/></symbol>
+  <!-- 정원에 그려지는 모양과 같은 생명체·먹이 -->
+  <symbol id="g-herb" viewBox="-11 -7.5 24 15"><path d="M2.2 -3.3L3.6 -6.7M-0.3 -3.3L-1 -6.7M-2.9 -3.3L-3 -6.7M4.9 -1.1Q7.3 -1.3 8.1 -2.9M2.2 3.3L2.3 6.7M-0.3 3.3L0.3 6.7M-2.9 3.3L-4.2 6.7M4.9 1.1Q7.3 1.3 8.1 2.9" fill="none" stroke="var(--herb)" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="-0.8" rx="5.2" ry="4.7" fill="var(--herb)"/><ellipse cx="4.1" rx="2.1" ry="2.4" fill="var(--herb)"/><path d="M2.1 -3.8Q2.9 0 2.1 3.8M2.5 0H-5.3" fill="none" stroke="var(--surface)" stroke-width="0.8"/></symbol>
+  <symbol id="g-carn" viewBox="-11 -7.5 24 15"><path d="M2.2 -2.6L3.6 -5.7M-0.3 -2.6L-1 -5.7M-2.9 -2.6L-3 -5.7M5.8 -1.1Q8.4 -1.3 10.1 -1.2M2.2 2.6L2.3 5.7M-0.3 2.6L0.3 5.7M-2.9 2.6L-4.2 5.7M5.8 1.1Q8.4 1.3 10.1 1.2" fill="none" stroke="var(--carn)" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="-0.8" rx="6.1" ry="3.7" fill="var(--carn)"/><ellipse cx="4.9" rx="2.7" ry="2.4" fill="var(--carn)"/><path d="M2.4 -3Q3.4 0 2.4 3M2.9 0H-6.2" fill="none" stroke="var(--surface)" stroke-width="0.8"/></symbol>
+  <symbol id="g-plant" viewBox="-14 -7.5 24 15"><circle cx="-2" r="3.4" fill="var(--plant)"/></symbol>
+  <symbol id="g-meat" viewBox="-14 -7.5 24 15"><rect x="-5" y="-3" width="6" height="6" rx="1" fill="var(--meat)"/></symbol>
 </svg>
 
 <div id="app">
-  <header class="bar">
+  <header class="bar" id="bar">
     <div class="brand">
-      <svg class="mark" viewBox="-12 -12 24 24" aria-hidden="true"><g transform="rotate(-32)"><path d="M11 0-7 6.6-3.6 0-7-6.6z" fill="var(--ink)"/><circle cx="2" r="2.9" fill="var(--herb)" stroke="var(--surface)" stroke-width="1.2"/></g></svg>
+      <svg class="mark" aria-hidden="true"><use href="#g-herb"/></svg>
       <h1>진화의 정원</h1>
-      <p>신경망을 가진 생명체가 돌연변이와 자연선택만으로 진화하는 생태계</p>
+      <p>아무도 가르치지 않은 작은 뇌들이 살아남으며 진화합니다</p>
     </div>
     <a class="src" href="https://github.com/MoriochoRadio/evolution-garden" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>GitHub</a>
   </header>
 
-  <main>
+  <main id="main">
     <section class="arena" aria-label="정원">
-      <canvas id="world" tabindex="0" role="img" aria-label="생명체 시뮬레이션. 클릭으로 생명체 선택, 방향키로 이동, +와 -로 확대·축소"></canvas>
-
-      <div class="hud">
-        <div class="legend float" role="group" aria-label="현재 개체 수">
-          <span><svg class="g" aria-hidden="true" viewBox="-7 -7 14 14"><path d="M6.75 0-4.25 4-2.25 0-4.25-4z" fill="var(--ink-3)"/><circle cx="1.25" r="2" fill="var(--herb)" stroke="var(--surface)" stroke-width=".8"/></svg>초식 <b id="sHerb">0</b></span>
-          <span><svg class="g" aria-hidden="true" viewBox="-7 -7 14 14"><path d="M6.75 0-4.25 4-2.25 0-4.25-4z" fill="var(--ink-3)"/><circle cx="1.25" r="2" fill="var(--carn)" stroke="var(--surface)" stroke-width=".8"/></svg>육식 <b id="sCarn">0</b></span>
-          <span><svg class="g" aria-hidden="true" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3" fill="var(--plant)"/></svg>식물 <b id="sPlant">0</b></span>
-          <span><svg class="g" aria-hidden="true" viewBox="0 0 14 14"><rect x="4" y="4" width="6" height="6" rx="1" fill="var(--meat)"/></svg>사체 <b id="sMeat">0</b></span>
-        </div>
-        <div class="clock float" role="group" aria-label="경과 시간">
-          <span>틱 <b id="sTick">0</b></span>
-          <span class="pop">개체 <b id="sPop">0</b></span>
-          <span>세대 <b id="sGen">0</b></span>
-          <span class="paused" id="pausedTag" hidden>정지</span>
-        </div>
-      </div>
-
-      <p class="hint float" id="hint"></p>
-
-      <div class="dock float" id="dock">
-        <div class="transport" id="transport">
-          <button class="btn-play" id="btnPause" type="button" aria-label="일시정지" title="일시정지 (Space)"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span class="vh">일시정지</span></button>
-          <div class="seg" role="group" aria-label="속도">
-            <button class="spd" type="button" data-s="1" aria-pressed="true" aria-label="1배속">1×</button>
-            <button class="spd" type="button" data-s="3" aria-pressed="false" aria-label="3배속">3×</button>
-            <button class="spd" type="button" data-s="8" aria-pressed="false" aria-label="8배속">8×</button>
-            <button class="spd" type="button" data-s="25" aria-pressed="false" aria-label="25배속">25×</button>
-          </div>
-        </div>
-        <span class="sep" id="dockSep" aria-hidden="true"></span>
-        <div class="tools" role="group" aria-label="도구">
-          <button type="button" class="tool" data-t="select" aria-pressed="true" title="선택: 생명체를 눌러 관찰"><svg class="i" aria-hidden="true"><use href="#i-select"/></svg><span>선택</span></button>
-          <button type="button" class="tool" data-t="plant" aria-pressed="false" title="먹이 뿌리기"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg><span>먹이</span></button>
-          <button type="button" class="tool" data-t="zap" aria-pressed="false" title="번개 내리기"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><span>번개</span></button>
-        </div>
-      </div>
-      <div class="zoom float" role="group" aria-label="확대·축소">
-        <button type="button" id="zIn" aria-label="확대" title="확대 (+)"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
-        <button type="button" id="zOut" aria-label="축소" title="축소 (−)"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
-        <button type="button" id="zFit" aria-label="세계 전체 보기" title="전체 보기 (0)"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
-      </div>
+      <canvas id="world" tabindex="0" role="img" aria-label="생명체들이 사는 정원. 생명체를 누르면 관찰 탭에 뇌와 몸이 나옵니다. 방향키로 이동, 더하기와 빼기로 확대·축소. 키보드로는 관찰 탭의 목록에서 고를 수 있습니다"></canvas>
+      <span class="stopped" id="stopped" hidden><svg aria-hidden="true"><use href="#i-pause"/></svg>멈춤</span>
+      <p class="hint" id="hint" role="status" hidden></p>
     </section>
 
-    <aside class="panel" aria-label="관찰 도구">
+    <div class="ctl" id="ctl">
+      <div class="grp" role="group" aria-label="재생과 속도">
+        <button class="play" id="btnPause" type="button" aria-label="멈추기" title="멈추기 (Space)"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="spd" type="button" data-s="1" aria-pressed="false" aria-label="1배속" title="1배속 (1)">1×</button>
+        <button class="spd" type="button" data-s="3" aria-pressed="true" aria-label="3배속" title="3배속 (2)">3×</button>
+        <button class="spd" type="button" data-s="8" aria-pressed="false" aria-label="8배속" title="8배속 (3)">8×</button>
+        <button class="spd" type="button" data-s="25" aria-pressed="false" aria-label="25배속" title="25배속 (4)">25×</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="grp" role="group" aria-label="정원을 누르면 할 일">
+        <button type="button" class="tool" data-t="select" aria-pressed="true" title="생명체를 눌러 관찰 (V)"><svg class="i" aria-hidden="true"><use href="#i-select"/></svg><span class="lbl">관찰</span></button>
+        <button type="button" class="tool" data-t="plant" aria-pressed="false" title="먹이 뿌리기 (F)"><svg class="i" aria-hidden="true"><use href="#i-seed"/></svg><span class="lbl">먹이</span></button>
+        <button type="button" class="tool" data-t="zap" aria-pressed="false" title="번개 내리기 (Z)"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><span class="lbl">번개</span></button>
+      </div>
+      <div class="grp view" id="view" role="group" aria-label="보기">
+        <button type="button" id="btnColor" aria-pressed="false" aria-label="혈통 색으로 보기" title="같은 조상의 자손을 같은 색으로 (L)"><svg class="i" aria-hidden="true"><use href="#i-family"/></svg><span class="lbl">혈통 색</span></button>
+        <button type="button" class="ico" id="zOut" aria-label="축소" title="축소 (−)"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button type="button" class="ico" id="zIn" aria-label="확대" title="확대 (+)"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button type="button" class="ico" id="zFit" aria-label="정원 전체 보기" title="정원 전체 보기 (0)"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <button type="button" class="ico" id="btnPanel" aria-expanded="true" aria-controls="panel" aria-label="옆 패널" title="옆 패널 접기 (P)"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      </div>
+    </div>
+
+    <section class="time" aria-label="처음부터 지금까지">
+      <div class="plot">
+        <canvas id="timeChart" role="img" aria-label="개체 수와 먹이 수의 변화"></canvas>
+        <div class="tip" id="timeTip" hidden></div>
+      </div>
+      <dl class="tally" aria-label="지금 수">
+        <div><dt><svg aria-hidden="true"><use href="#g-herb"/></svg><span>초식</span></dt><dd id="sHerb">0</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-carn"/></svg><span>육식</span></dt><dd id="sCarn">0</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-plant"/></svg><span>식물</span></dt><dd id="sPlant">0</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-meat"/></svg><span>사체</span></dt><dd id="sMeat">0</dd></div>
+      </dl>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="옆 패널">
       <div class="tabs" role="tablist" aria-label="패널">
-        <button type="button" role="tab" id="tab-stats" aria-controls="p-stats" aria-selected="true" data-p="stats">통계</button>
+        <button type="button" role="tab" id="tab-evo" aria-controls="p-evo" aria-selected="true" data-p="evo">진화</button>
         <button type="button" role="tab" id="tab-insp" aria-controls="p-insp" aria-selected="false" tabindex="-1" data-p="insp">관찰</button>
-        <button type="button" role="tab" id="tab-set" aria-controls="p-set" aria-selected="false" tabindex="-1" data-p="set">설정</button>
-        <button type="button" role="tab" id="tab-guide" aria-controls="p-guide" aria-selected="false" tabindex="-1" data-p="guide">가이드</button>
+        <button type="button" role="tab" id="tab-set" aria-controls="p-set" aria-selected="false" tabindex="-1" data-p="set">실험</button>
+        <button type="button" role="tab" id="tab-guide" aria-controls="p-guide" aria-selected="false" tabindex="-1" data-p="guide">도움말</button>
       </div>
 
-      <div class="tp" role="tabpanel" id="p-stats" aria-labelledby="tab-stats" tabindex="0">
+      <div class="tp" role="tabpanel" id="p-evo" aria-labelledby="tab-evo" tabindex="0">
+        <section class="story" aria-labelledby="storyTitle">
+          <p class="gen"><b id="sGen">0</b>세대째<span id="lag" hidden></span></p>
+          <h2 id="storyTitle" aria-live="polite"></h2>
+          <p id="storyText"></p>
+          <button type="button" class="btn" id="btnFast" hidden>25배속으로 보기</button>
+        </section>
+        <section class="block skill">
+          <h3>먹이 쪽으로 가는 초식</h3>
+          <p class="big"><span id="skillNow">0</span><small>%</small></p>
+          <div class="chart-wrap"><canvas class="chart" id="skillChart" style="height:72px" role="img" aria-label="먹이 쪽으로 가는 초식의 비율 변화"></canvas></div>
+          <p class="cap">먹이가 보일 때 몸을 그쪽으로 두고 있는 비율</p>
+        </section>
+        <section class="block" aria-labelledby="duelT">
+          <h3 id="duelT">첫 세대와 겨루기</h3>
+          <p class="cap">같은 먹이 36개, 같은 자리에 다섯 마리씩 풀어 봅니다</p>
+          <div class="fields">
+            <figure><canvas id="duelA" role="img" aria-label="첫 세대 다섯 마리가 움직인 자취"></canvas><figcaption>첫 세대 <span><b id="duelNA">0</b>개</span></figcaption></figure>
+            <figure><canvas id="duelB" role="img" aria-label="지금 세대 다섯 마리가 움직인 자취"></canvas><figcaption>지금 세대 <span><b id="duelNB">0</b>개</span></figcaption></figure>
+          </div>
+          <div class="duel-foot"><p id="duelText" role="status">누가 더 많이 먹을까요?</p><button type="button" class="btn solid" id="btnDuel">겨루기</button></div>
+        </section>
         <section class="block">
-          <h2>개체 수</h2>
-          <p class="cap">포식자가 늘면 초식이 줄고, 뒤이어 포식자도 줄어드는 진동을 찾아보세요</p>
+          <h3>지켜볼 변화</h3>
+          <ol class="marks" id="marks"></ol>
+        </section>
+        <section class="block">
+          <h3>식성</h3>
+          <p class="cap">막대가 양쪽 두 무리로 갈라지면 종이 나뉜 것입니다</p>
           <div class="chart-wrap">
-            <canvas class="chart" id="popChart" style="height:200px" role="img" aria-label="시간에 따른 식물, 초식, 육식 개체 수 선 그래프"></canvas>
-            <div class="tip" id="popTip" hidden></div>
+            <canvas class="chart" id="dietChart" style="height:128px" role="img" aria-label="식성별 개체 수 막대그래프"></canvas>
+            <div class="tip" id="dietTip" hidden></div>
           </div>
         </section>
         <section class="block">
-          <h2>식성 분포</h2>
-          <p class="cap">막대가 두 무리로 갈라지면 초식과 포식자로 종이 나뉜 것입니다</p>
-          <div class="chart-wrap"><canvas class="chart" id="dietChart" style="height:128px" role="img" aria-label="식성 유전자 값별 개체 수 막대그래프"></canvas></div>
+          <h3>몸 크기와 속도</h3>
+          <p class="cap">점 하나가 한 마리입니다. 누르면 그 개체를 관찰합니다</p>
+          <div class="chart-wrap">
+            <canvas class="chart" id="traitChart" style="height:200px" role="img" aria-label="개체별 최고 속도와 몸 크기 산점도"></canvas>
+            <div class="tip" id="traitTip" hidden></div>
+          </div>
         </section>
         <section class="block">
-          <h2>형질 분포</h2>
-          <p class="cap">점 하나가 개체 하나입니다. 가로는 최고 속도, 세로는 크기, 색은 식성</p>
-          <div class="chart-wrap"><canvas class="chart" id="traitChart" style="height:184px" role="img" aria-label="개체별 속도와 크기 산점도"></canvas></div>
-        </section>
-        <section class="block">
-          <h2>사건 기록</h2>
+          <h3>있었던 일</h3>
           <ol id="log"></ol>
         </section>
       </div>
 
       <div class="tp insp" role="tabpanel" id="p-insp" aria-labelledby="tab-insp" tabindex="0" hidden>
         <div class="empty" id="insp-empty">
-          <canvas id="emptyGlyph" width="56" height="56" aria-hidden="true"></canvas>
-          <strong id="insp-empty-title">아직 고른 생명체가 없습니다</strong>
-          <span id="insp-empty-text">정원에서 생명체를 누르면 유전자와 신경망(뇌)이 실시간으로 움직이는 모습을 볼 수 있습니다.</span>
-          <button type="button" class="btn" id="btnPickOld"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg>가장 오래 산 개체 보기</button>
+          <h2 id="insp-empty-title"></h2>
+          <p id="insp-empty-text"></p>
+          <button type="button" class="btn solid" id="btnHeir" hidden></button>
+          <h3 class="picks-h">눈여겨볼 개체</h3>
+          <ul class="picks" id="picks">
+            <li><button type="button" data-pick="kids"><canvas aria-hidden="true"></canvas><span>자손이 가장 많은 개체</span><span class="v"></span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+            <li><button type="button" data-pick="kills"><canvas aria-hidden="true"></canvas><span>사냥을 가장 많이 한 개체</span><span class="v"></span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+            <li><button type="button" data-pick="gen"><canvas aria-hidden="true"></canvas><span>가장 앞선 세대</span><span class="v"></span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button></li>
+          </ul>
         </div>
         <div id="insp-body" hidden>
           <div class="insp-head">
             <canvas id="inspGlyph" aria-hidden="true"></canvas>
             <div><h2 id="insp-title"></h2><p id="insp-sub"></p></div>
-            <button type="button" class="icon-btn" id="btnDeselect" aria-label="선택 해제" title="선택 해제"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            <button type="button" class="icon-btn" id="btnDeselect" aria-label="관찰 끝내기" title="관찰 끝내기 (Esc)"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
-          <label class="switch"><span>카메라로 따라가기</span><input type="checkbox" role="switch" id="chkFollow"></label>
-          <dl class="vitals">
-            <div><dt>나이(틱)</dt><dd id="iAge">0</dd></div>
-            <div><dt>사냥</dt><dd id="iKills">0</dd></div>
-            <div><dt>자손</dt><dd id="iKids">0</dd></div>
-          </dl>
-          <div class="energy"><div class="row-lbl">에너지 <b id="iEnergy"></b></div><div class="bar-e"><i id="bEnergy"></i></div></div>
-
-          <h3>유전 형질</h3>
-          <p class="cap">큰 점이 이 개체, 회색 띠는 개체군의 가운데 80%, 세로 눈금은 중앙값입니다</p>
-          <div class="trait"><div class="row-lbl">식성 <b id="iDiet"></b></div><div class="track diet" id="tDiet"><i class="band"></i><i class="med"></i><i class="me"></i></div><div class="track-ends"><span>초식</span><span>육식</span></div></div>
-          <div class="trait"><div class="row-lbl">크기 <b id="iSize"></b></div><div class="track" id="tSize"><i class="band"></i><i class="med"></i><i class="me"></i></div></div>
-          <div class="trait"><div class="row-lbl">최고 속도 <b id="iSpeed"></b></div><div class="track" id="tSpeed"><i class="band"></i><i class="med"></i><i class="me"></i></div></div>
-          <div class="trait"><div class="row-lbl">감각 범위 <b id="iSense"></b></div><div class="track" id="tSense"><i class="band"></i><i class="med"></i><i class="me"></i></div></div>
-
-          <h3>신경망 활성</h3>
-          <p class="cap">입력 12 → 은닉 9 → 출력 2, 가중치 137개. 지금 강하게 흐르는 연결만 그립니다</p>
-          <div class="chart-wrap"><canvas class="chart" id="brainCanvas" style="height:300px" role="img" aria-label="선택한 생명체의 신경망 활성도"></canvas></div>
-          <p class="keyrow"><span><i class="ln" style="background:var(--herb)"></i>양(+) 가중치·활성</span><span><i class="ln" style="background:var(--carn)"></i>음(−) 가중치·활성</span></p>
+          <p class="doing" id="iDoing"></p>
+          <div class="meters">
+            <div><div class="row-lbl">에너지 <b id="iEnergy"></b></div><div class="bar-e"><i id="bEnergy"></i></div></div>
+            <div><div class="row-lbl">나이 <b id="iAge"></b></div><div class="bar-e"><i id="bAge"></i></div></div>
+          </div>
+          <label class="switch"><span>화면이 따라가기</span><input type="checkbox" role="switch" id="chkFollow"></label>
+          <section class="block">
+            <h3>뇌</h3>
+            <p class="cap">왼쪽의 감각이 가운데 9칸을 거쳐 오른쪽의 행동이 됩니다. 지금 세게 흐르는 연결만 그립니다</p>
+            <div class="chart-wrap"><canvas class="chart" id="brainCanvas" style="height:348px" role="img" aria-label="고른 생명체의 신경망"></canvas></div>
+            <p class="keyrow"><span><i class="ln" style="background:var(--pos)"></i>양(+) 신호</span><span><i class="ln" style="background:var(--neg)"></i>음(−) 신호</span></p>
+          </section>
+          <section class="block">
+            <h3>물려받은 몸</h3>
+            <p class="cap">첫 세대 평균을 1로 본 값입니다</p>
+            <p class="keyrow"><span><i class="dt"></i>이 개체</span><span><i class="bd"></i>지금 무리의 가운데 80%</span></p>
+            <div class="trait"><div class="row-lbl">식성 <b id="iDiet"></b></div><div class="track" id="tDiet"><i class="band"></i><i class="me"></i></div></div>
+            <div class="trait"><div class="row-lbl">몸 크기 <b id="iSize"></b></div><div class="track" id="tSize"><i class="band"></i><i class="me"></i></div></div>
+            <div class="trait"><div class="row-lbl">최고 속도 <b id="iSpeed"></b></div><div class="track" id="tSpeed"><i class="band"></i><i class="me"></i></div></div>
+            <div class="trait"><div class="row-lbl">보이는 거리 <b id="iSense"></b></div><div class="track" id="tSense"><i class="band"></i><i class="me"></i></div></div>
+          </section>
         </div>
       </div>
 
       <div class="tp set" role="tabpanel" id="p-set" aria-labelledby="tab-set" tabindex="0" hidden>
-        <h2>환경</h2>
-        <div class="field"><div class="row-lbl"><label for="rPlant">식물 생장률</label><output id="vPlant" for="rPlant"></output></div><input type="range" id="rPlant" min="0.2" max="4" step="0.1" aria-describedby="h-rPlant"><p class="help" id="h-rPlant">한 틱마다 새로 돋는 식물 수. 낮추면 기근이 옵니다.</p></div>
-        <div class="field"><div class="row-lbl"><label for="rMaxP">식물 최대치</label><output id="vMaxP" for="rMaxP"></output></div><input type="range" id="rMaxP" min="200" max="1600" step="50" aria-describedby="h-rMaxP"><p class="help" id="h-rMaxP">정원에 동시에 있을 수 있는 식물 수의 상한</p></div>
-        <h2>진화</h2>
-        <div class="field"><div class="row-lbl"><label for="rMut">돌연변이율</label><output id="vMut" for="rMut"></output></div><input type="range" id="rMut" min="0" max="0.30" step="0.01" aria-describedby="h-rMut"><p class="help" id="h-rMut">자손의 뇌 가중치와 형질이 바뀔 확률. 0이면 진화가 멈춥니다.</p></div>
-        <div class="field"><div class="row-lbl"><label for="rCap">개체수 상한</label><output id="vCap" for="rCap"></output></div><input type="range" id="rCap" min="60" max="400" step="10" aria-describedby="h-rCap"><p class="help" id="h-rCap">이 수에 닿으면 더 이상 번식하지 않습니다.</p></div>
-        <label class="switch"><span>절멸하면 새 생명 자동 투입</span><input type="checkbox" role="switch" id="chkRestock" checked></label>
-        <p class="note">개체가 25 미만으로 줄면 바깥에서 이주민도 들어옵니다.</p>
-        <h2>세계 파일</h2>
-        <p class="note">지금 세계(생명체·뇌·먹이·설정)를 JSON 파일로 저장해 두고 나중에 이어서 볼 수 있습니다.</p>
+        <h2>환경을 바꿔 보기</h2>
+        <p class="cap">언제 바꿨는지 정원 아래 그래프에 표시됩니다</p>
+        <div class="presets" id="presets">
+          <button type="button" data-x="famine" aria-pressed="false"><strong>기근</strong>식물이 3분의 1로</button>
+          <button type="button" data-x="feast" aria-pressed="false"><strong>풍요</strong>식물이 2.5배로</button>
+          <button type="button" data-x="nomut" aria-pressed="false"><strong>돌연변이 없음</strong>부모와 똑같은 자손</button>
+          <button type="button" data-x="himut" aria-pressed="false"><strong>돌연변이 폭주</strong>크게 달라지는 자손</button>
+        </div>
+        <div class="h-row"><h2>직접 조절</h2><button type="button" class="link" id="btnDefaults" hidden>기본값으로</button></div>
+        <div class="field"><div class="row-lbl"><label for="rPlant">새로 돋는 식물</label><output id="vPlant" for="rPlant"></output></div><div class="rng"><input type="range" id="rPlant" min="0.2" max="4" step="0.1"></div></div>
+        <div class="field"><div class="row-lbl"><label for="rMaxP">식물이 가장 많을 때</label><output id="vMaxP" for="rMaxP"></output></div><div class="rng"><input type="range" id="rMaxP" min="200" max="1600" step="50"></div></div>
+        <div class="field"><div class="row-lbl"><label for="rMut">돌연변이 확률</label><output id="vMut" for="rMut"></output></div><div class="rng"><input type="range" id="rMut" min="0" max="0.30" step="0.01"></div></div>
+        <div class="field"><div class="row-lbl"><label for="rCap">생명체가 가장 많을 때</label><output id="vCap" for="rCap"></output></div><div class="rng"><input type="range" id="rCap" min="60" max="400" step="10" aria-describedby="h-rCap"></div><p class="cap" id="h-rCap">이 수에 닿으면 더 태어나지 않습니다. 슬라이더 아래 눈금이 기본값입니다</p></div>
+        <label class="switch"><span>거의 사라지면 새 생명 들여오기</span><input type="checkbox" role="switch" id="chkRestock" checked></label>
+        <h2>내 정원</h2>
+        <p class="cap" id="autoNote">이 브라우저에 자동으로 저장되어 다음에 이어집니다</p>
         <div class="btn-row">
-          <button type="button" class="btn" id="btnSave"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>JSON으로 저장</button>
-          <button type="button" class="btn" id="btnLoad"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>불러오기</button>
-          <button type="button" class="btn danger" id="btnReset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>처음부터 다시</button>
+          <button type="button" class="btn" id="btnSave"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>파일로 저장</button>
+          <button type="button" class="btn" id="btnLoad"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>파일 열기</button>
+          <button type="button" class="btn danger" id="btnReset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>새 정원 시작</button>
         </div>
         <p id="fileStatus" role="status"></p>
       </div>
 
-      <div class="tp" role="tabpanel" id="p-guide" aria-labelledby="tab-guide" tabindex="0" hidden>
-        <div class="guide">
-          <h2>이 세계의 규칙</h2>
-          <p>모든 생명체는 <b>137개의 가중치로 이루어진 신경망(뇌)</b>을 갖고 태어납니다. 뇌는 가장 가까운 먹이와 이웃의 방향·거리·크기를 입력받아 회전과 추진을 결정합니다. 아무도 이들에게 행동을 가르치지 않았습니다. 잘 움직이는 뇌를 가진 개체가 살아남아 번식할 뿐입니다.</p>
-          <p>움직임·크기·감각에는 모두 <b>에너지 비용</b>이 듭니다. 에너지가 차면 자손을 남기는데, 이때 뇌와 형질에 <b>돌연변이</b>가 섞입니다.</p>
-          <h2>정원 읽는 법</h2>
-          <p>화살촉 하나가 생명체 하나입니다. 몸 색은 혈통(자손에게 조금씩 바뀌며 이어짐), 몸 안의 점은 식성입니다. 점이 <i class="sw" style="background:var(--herb)"></i>파랑일수록 초식, <i class="sw" style="background:var(--carn)"></i>빨강일수록 육식. <i class="sw" style="background:var(--plant)"></i>초록 점은 식물, <i class="sw" style="background:var(--meat); border-radius:2px"></i>갈색 네모는 사체(고기)입니다.</p>
-          <h2>관찰 포인트</h2>
-          <ol>
-            <li><b>초반</b>: 무작위 뇌 탓에 제자리를 도는 개체가 많습니다. 수백 틱 안에 먹이를 향해 직진하는 혈통이 우세해집니다.</li>
-            <li><b>중반</b>: 통계 탭의 <b>식성 분포</b>를 보세요. 분포가 둘로 갈라지면 초식과 포식자로 <b>종 분화</b>가 일어난 것입니다. 사체를 노리는 청소부 혈통이 다리를 놓아줍니다.</li>
-            <li><b>장기</b>: 포식자가 늘면 초식이 줄고, 그러면 포식자도 굶습니다. <b>개체 수</b> 그래프에 포식자-피식자 진동(로트카-볼테라 곡선)이 나타나는지 확인하세요. 25× 속도로 돌리면 빨리 볼 수 있습니다.</li>
-          </ol>
-          <h2>실험해 보기</h2>
-          <p>돌연변이율을 0으로 하면 진화가 멈춥니다. 식물 생장률을 낮춰 기근을 만들면 작고 느린 절약형 개체가 우세해집니다. <b>번개</b> 도구로 우점종을 솎아내고 생태계가 어떻게 재편되는지 보세요.</p>
-          <h2>조작</h2>
-          <dl>
-            <dt><kbd>Space</kbd></dt><dd>재생 · 일시정지</dd>
-            <dt><kbd>+</kbd><kbd>−</kbd></dt><dd>확대 · 축소 (휠, 두 손가락도 됩니다)</dd>
-            <dt><kbd>0</kbd></dt><dd>세계 전체 보기</dd>
-            <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>정원에 포커스가 있을 때 방향키로 이동 (드래그도 됩니다)</dd>
-          </dl>
-          <p class="src-line">소스 코드: <a href="https://github.com/MoriochoRadio/evolution-garden" target="_blank" rel="noopener">github.com/MoriochoRadio/evolution-garden</a></p>
-        </div>
+      <div class="tp guide" role="tabpanel" id="p-guide" aria-labelledby="tab-guide" tabindex="0" hidden>
+        <h2>그림 읽는 법</h2>
+        <ul class="key">
+          <li><svg aria-hidden="true"><use href="#g-herb"/></svg>파랑일수록 초식, 몸이 동글동글합니다</li>
+          <li><svg aria-hidden="true"><use href="#g-carn"/></svg>빨강일수록 육식, 몸이 날씬합니다</li>
+          <li><svg aria-hidden="true"><use href="#g-plant"/></svg>식물. 풀이 우거진 자리는 땅이 푸릅니다</li>
+          <li><svg aria-hidden="true"><use href="#g-meat"/></svg>죽은 생명체가 남긴 고기</li>
+        </ul>
+        <h2>이 정원의 규칙</h2>
+        <p>모두 가중치 137개짜리 신경망을 뇌로 갖고 태어나 평생 그대로 삽니다. 뇌는 가장 가까운 먹이와 이웃을 보고 얼마나 돌지, 얼마나 빨리 갈지를 정합니다.</p>
+        <p>움직이고, 몸이 크고, 멀리 볼수록 에너지를 더 씁니다. 에너지가 차면 자손을 낳고, 이때 뇌와 몸이 조금씩 바뀝니다. 정해 준 목표는 없습니다. 오래 살아 자손을 남긴 뇌가 퍼질 뿐입니다.</p>
+        <h2>단축키</h2>
+        <dl class="keys">
+          <dt><kbd>Space</kbd></dt><dd>멈추기 · 다시 재생</dd>
+          <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>1 · 3 · 8 · 25배속</dd>
+          <dt><kbd>V</kbd><kbd>F</kbd><kbd>Z</kbd></dt><dd>관찰 · 먹이 · 번개</dd>
+          <dt><kbd>+</kbd><kbd>−</kbd><kbd>0</kbd></dt><dd>확대 · 축소 · 전체 보기</dd>
+          <dt><kbd>L</kbd></dt><dd>혈통 색으로 보기</dd>
+          <dt><kbd>P</kbd></dt><dd>옆 패널 접기</dd>
+          <dt><kbd>Esc</kbd></dt><dd>관찰 끝내기</dd>
+        </dl>
+        <h2>만든 이야기</h2>
+        <p>파일 하나로 된 바닐라 JavaScript입니다. 설계와 소스 코드는 <a href="https://github.com/MoriochoRadio/evolution-garden" target="_blank" rel="noopener">GitHub</a>에 있습니다.</p>
       </div>
     </aside>
   </main>
 </div>
-<input type="file" id="fileLoad" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
+<div class="drop" id="drop" hidden>여기에 놓으면 저장한 정원을 엽니다</div>
+<input type="file" id="fileLoad" aria-label="저장 파일 열기" accept=".json,application/json" hidden>
 
 <script>
 'use strict';
@@ -488,26 +592,21 @@ function gauss() { // Box–Muller
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const sig = x => 1 / (1 + Math.exp(-x));
 
-/* ── 공간 해시 그리드 ── */
+/* ── 공간 격자: 가까운 것만 보게 세계를 칸으로 나눈다 (칸 안의 순서 = 넣은 순서) ── */
 class Grid {
-  constructor(cell) { this.cell = cell; this.map = new Map(); }
-  clear() { this.map.clear(); }
-  insert(o) {
-    const k = ((o.x / this.cell) | 0) + ((o.y / this.cell) | 0) * 4096;
-    let a = this.map.get(k);
-    if (!a) { a = []; this.map.set(k, a); }
-    a.push(o);
+  constructor(cell) {
+    this.cell = cell;
+    this.cols = Math.floor(WORLD_W / cell) + 1; this.rows = Math.floor(WORLD_H / cell) + 1;
+    this.cells = Array.from({ length: this.cols * this.rows }, () => []);
   }
-  query(x, y, r, out) {
-    out.length = 0;
-    const c = this.cell;
-    const x0 = Math.max(0, ((x - r) / c) | 0), x1 = ((x + r) / c) | 0;
-    const y0 = Math.max(0, ((y - r) / c) | 0), y1 = ((y + r) / c) | 0;
-    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
-      const a = this.map.get(cx + cy * 4096);
-      if (a) for (let i = 0; i < a.length; i++) out.push(a[i]);
+  fill(list) {
+    const { cells, cell, cols, rows } = this;
+    for (let i = 0; i < cells.length; i++) cells[i].length = 0;
+    for (let i = 0; i < list.length; i++) {
+      const o = list[i];
+      const cx = clamp((o.x / cell) | 0, 0, cols - 1), cy = clamp((o.y / cell) | 0, 0, rows - 1);
+      cells[cx + cy * cols].push(o);
     }
-    return out;
   }
 }
 
@@ -561,33 +660,48 @@ function brainForward(w, inp, act) {
 
 /* ── 생명체 ── */
 let NEXT_ID = 1;
-function newCreature(g, x, y, energy, gen) {
+/* fam = 맨 처음 조상의 번호(혈통), parent = 부모 번호. 화면 설명에만 쓰고 규칙에는 쓰지 않는다 */
+function newCreature(g, x, y, energy, gen, parent) {
+  const id = NEXT_ID++;
   return {
-    id: NEXT_ID++, g, x, y,
+    id, g, x, y,
+    fam: parent ? parent.fam : id, parent: parent ? parent.id : 0,
     dir: Math.random() * Math.PI * 2,
     energy, gen, age: 0, kills: 0, children: 0,
     maxE: 70 + 55 * g.size,
     maxAge: 2600 + Math.random() * 900,
     bite: 0, dead: false, eaten: false,
     phase: Math.random() * Math.PI * 2,
+    odo: 0, seeFood: null, seeMate: null,   // 화면용: 움직인 거리, 지금 보고 있는 먹이·이웃
     act: { in: new Array(N_IN).fill(0), h: new Array(N_H).fill(0), o: new Array(N_OUT).fill(0) }
   };
 }
 
 /* ── 세계 상태 ── */
+const DEFAULTS = { plantRate: 1.4, maxPlants: 900, popCap: 260, mutRate: 0.07, autoRestock: true };
+const HIST_KEYS = ['t', 'gen', 'plant', 'meat', 'herb', 'carn', 'skill'];
+const HIST_MAX = 600;      // 기록은 처음부터 지금까지 전부. 꽉 차면 두 칸을 하나로 합쳐 간격을 넓힌다
+const CARN_AT = 0.45;      // 식성이 이 값 이상이면 육식으로 센다
+const FOUNDERS = 24;       // 첫 세대 유전자 보관 수 (지금 세대와 겨루기에 쓴다)
+const newHist = () => { const h = { every: 30 }; for (const k of HIST_KEYS) h[k] = []; return h; };
 const S = {
   tick: 0, creatures: [], foods: [], births: [], plantAcc: 0,
   maxGen: 0, selected: null,
-  settings: { plantRate: 1.4, maxPlants: 900, popCap: 260, mutRate: 0.07, autoRestock: true },
-  hist: { t: [], plant: [], herb: [], carn: [] },
-  events: []
+  settings: { ...DEFAULTS },
+  hist: newHist(), events: [], marks: {}, founders: [], coexist: 0
 };
 const foodGrid = new Grid(90), creGrid = new Grid(90);
-const tmpA = [], tmpIn = new Array(N_IN).fill(0);
+const tmpIn = new Array(N_IN).fill(0);
 
-function logEvent(msg, kind) {
-  S.events.push({ t: S.tick, msg, kind: kind || 'info' });
-  if (S.events.length > 8) S.events.shift();
+/* 사건 기록. 같은 개입을 잇따라 하면 한 줄로 합친다 */
+function logEvent(msg, kind, more) {
+  const last = S.events[S.events.length - 1];
+  if (more && last && last.kind === kind && S.tick - last.t < 600) {
+    last.n += more.n; last.times++; last.msg = more.text(last.n, last.times);
+    return;
+  }
+  S.events.push({ t: S.tick, gen: S.maxGen, msg, kind: kind || 'info', n: more ? more.n : 0, times: 1 });
+  if (S.events.length > 60) S.events.shift();
 }
 
 function spawnPlant(x, y) {
@@ -622,29 +736,50 @@ function foodEff(food, g) { // 먹이 효율: 식성에 따라
   return food.meat ? Math.min(1, 0.15 + 0.9 * g.diet) : Math.max(0.05, 1 - 1.05 * g.diet);
 }
 
-function updateCreature(c) {
-  const g = c.g;
-  /* 지각: 가장 가치 있는 먹이 + 가장 가까운 이웃 */
-  let nf = null, nfd = 1e9, nfScore = 1e9;
-  foodGrid.query(c.x, c.y, g.sense, tmpA);
-  for (let i = 0; i < tmpA.length; i++) {
-    const f = tmpA[i];
-    const dx = f.x - c.x, dy = f.y - c.y, d = Math.sqrt(dx * dx + dy * dy);
-    if (d > g.sense) continue;
-    const score = d / (foodEff(f, g) + 0.01);
-    if (score < nfScore) { nfScore = score; nf = f; nfd = d; }
+/* ── 지각 ── 감각 범위 안에서 가장 가치 있는 먹이 / 가장 가까운 이웃. 거리는 foundD에 남긴다 */
+let foundD = 1e9;
+function findFood(c, grid) {
+  const g = c.g, r = g.sense, cell = grid.cell, far = r * r * 1.0001;
+  const effP = Math.max(0.05, 1 - 1.05 * g.diet) + 0.01, effM = Math.min(1, 0.15 + 0.9 * g.diet) + 0.01;
+  const x0 = Math.max(0, ((c.x - r) / cell) | 0), x1 = Math.min(grid.cols - 1, ((c.x + r) / cell) | 0);
+  const y0 = Math.max(0, ((c.y - r) / cell) | 0), y1 = Math.min(grid.rows - 1, ((c.y + r) / cell) | 0);
+  let best = null, bd = 1e9, bs = 1e9;
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+    const a = grid.cells[cx + cy * grid.cols];
+    for (let i = 0; i < a.length; i++) {
+      const f = a[i], dx = f.x - c.x, dy = f.y - c.y, dd = dx * dx + dy * dy;
+      if (dd > far) continue;
+      const d = Math.sqrt(dd);
+      if (d > r) continue;
+      const score = d / (f.meat ? effM : effP);
+      if (score < bs) { bs = score; best = f; bd = d; }
+    }
   }
-  let nc = null, ncd = 1e9;
-  creGrid.query(c.x, c.y, g.sense, tmpA);
-  for (let i = 0; i < tmpA.length; i++) {
-    const o = tmpA[i];
-    if (o === c || o.dead) continue;
-    const dx = o.x - c.x, dy = o.y - c.y, d = Math.sqrt(dx * dx + dy * dy);
-    if (d < ncd && d <= g.sense) { ncd = d; nc = o; }
+  foundD = bd;
+  return best;
+}
+function findNeighbor(c, grid) {
+  const r = c.g.sense, cell = grid.cell, far = r * r * 1.0001;
+  const x0 = Math.max(0, ((c.x - r) / cell) | 0), x1 = Math.min(grid.cols - 1, ((c.x + r) / cell) | 0);
+  const y0 = Math.max(0, ((c.y - r) / cell) | 0), y1 = Math.min(grid.rows - 1, ((c.y + r) / cell) | 0);
+  let best = null, bd = 1e9;
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+    const a = grid.cells[cx + cy * grid.cols];
+    for (let i = 0; i < a.length; i++) {
+      const o = a[i];
+      if (o === c || o.dead) continue;
+      const dx = o.x - c.x, dy = o.y - c.y, dd = dx * dx + dy * dy;
+      if (dd > far) continue;
+      const d = Math.sqrt(dd);
+      if (d < bd && d <= r) { bd = d; best = o; }
+    }
   }
-
-  /* 신경망 입력 */
-  const inp = tmpIn;
+  foundD = bd;
+  return best;
+}
+/* 본 것을 입력 12개로 바꿔 뇌를 한 번 돌린다. 결과는 c.act에 남는다 */
+function think(c, nf, nfd, nc, ncd, tick) {
+  const g = c.g, inp = tmpIn;
   inp.fill(0);
   inp[0] = 1;
   inp[1] = c.energy / c.maxE;
@@ -661,17 +796,26 @@ function updateCreature(c) {
     inp[8] = clamp(nc.g.size / g.size, 0, 2) - 1;
     inp[9] = nc.g.diet * 2 - 1;
   }
-  inp[10] = Math.sin(S.tick * 0.05 + c.phase);
+  inp[10] = Math.sin(tick * 0.05 + c.phase);
   for (let i = 0; i < N_IN; i++) c.act.in[i] = inp[i];
+  brainForward(g.brain, inp, c.act);
+}
 
-  const o = brainForward(g.brain, inp, c.act);
-  const turn = Math.tanh(o[0]), thrust = sig(o[1]);
+function updateCreature(c) {
+  const g = c.g;
+  const nf = findFood(c, foodGrid), nfd = foundD;
+  const nc = findNeighbor(c, creGrid), ncd = foundD;
+  c.seeFood = nf; c.seeMate = nc;
+
+  think(c, nf, nfd, nc, ncd, S.tick);
+  const o = c.act.o, turn = Math.tanh(o[0]), thrust = sig(o[1]);
 
   /* 이동 */
   c.dir += turn * 0.3;
   const sp = thrust * g.speed;
   c.x += Math.cos(c.dir) * sp;
   c.y += Math.sin(c.dir) * sp;
+  c.odo += sp;
   const r = 5 * g.size + 3;
   if (c.x < r) { c.x = r; c.dir = Math.PI - c.dir; }
   if (c.x > WORLD_W - r) { c.x = WORLD_W - r; c.dir = Math.PI - c.dir; }
@@ -709,20 +853,68 @@ function updateCreature(c) {
     const ch = newCreature(ng,
       clamp(c.x + gauss() * 14, 8, WORLD_W - 8),
       clamp(c.y + gauss() * 14, 8, WORLD_H - 8),
-      childE, c.gen + 1);
+      childE, c.gen + 1, c);
     if (ch.gen > S.maxGen) S.maxGen = ch.gen;
     S.births.push(ch);
     c.children++;
   }
 }
 
+/* 먹이 찾는 실력: 먹이가 보이는 초식 중 몸을 먹이 쪽(좌우 45도 안)으로 둔 비율.
+   방향이 아무렇게나면 90/360 = 25%가 나온다. 육식은 풀 대신 이웃을 쫓으므로 뺀다 */
+const TOWARD = Math.SQRT1_2, CHANCE = 0.25;
+function foragingSkill() {
+  let see = 0, toward = 0;
+  for (const c of S.creatures) {
+    if (c.g.diet >= CARN_AT || c.act.in[4] <= 0) continue;
+    see++;
+    if (c.act.in[3] > TOWARD) toward++;
+  }
+  return see ? toward / see : 0;
+}
+/* 최근 n칸 평균 (한 칸은 개체 수가 적어 출렁인다) */
+function recent(arr, n) {
+  const k = Math.min(n, arr.length);
+  let s = 0;
+  for (let i = arr.length - k; i < arr.length; i++) s += arr[i];
+  return k ? s / k : 0;
+}
 function sampleStats() {
   let plant = 0, herb = 0, carn = 0;
   for (const f of S.foods) if (!f.meat) plant++;
-  for (const c of S.creatures) (c.g.diet < 0.45 ? herb++ : carn++);
+  for (const c of S.creatures) (c.g.diet < CARN_AT ? herb++ : carn++);
   const h = S.hist;
-  h.t.push(S.tick); h.plant.push(plant); h.herb.push(herb); h.carn.push(carn);
-  if (h.t.length > 400) { h.t.shift(); h.plant.shift(); h.herb.shift(); h.carn.shift(); }
+  const row = { t: S.tick, gen: S.maxGen, plant, meat: S.foods.length - plant, herb, carn, skill: foragingSkill() };
+  for (const k of HIST_KEYS) h[k].push(row[k]);
+  if (h.t.length > HIST_MAX) {
+    for (const k of HIST_KEYS) {
+      const a = h[k], out = [];
+      const last = k === 't' || k === 'gen';
+      for (let i = 0; i + 1 < a.length; i += 2) out.push(last ? a[i + 1] : (a[i] + a[i + 1]) / 2);
+      if (a.length % 2) out.push(a[a.length - 1]);
+      h[k] = out;
+    }
+    h.every *= 2;
+  }
+}
+
+/* 지켜볼 변화 네 가지. 처음 일어난 때를 S.marks에 남긴다 */
+function biggestFamily() {
+  const n = new Map();
+  let max = 0;
+  for (const c of S.creatures) { const k = (n.get(c.fam) || 0) + 1; n.set(c.fam, k); if (k > max) max = k; }
+  return { share: S.creatures.length ? max / S.creatures.length : 0, count: n.size };
+}
+function checkMarks() {
+  const pop = S.creatures.length, m = S.marks;
+  const hit = (k, msg) => { if (!m[k]) { m[k] = { t: S.tick, gen: S.maxGen }; logEvent(msg, 'mark'); } };
+  let carn = 0;
+  for (const c of S.creatures) if (c.g.diet >= CARN_AT) carn++;
+  if (S.tick >= 600 && recent(S.hist.skill, Math.max(3, Math.round(300 / S.hist.every))) >= 0.5) hit('find', '초식 절반이 먹이 쪽으로 곧장 갑니다');
+  if (pop >= 30 && biggestFamily().share >= 0.5) hit('family', '한 조상의 자손이 정원의 절반을 넘었습니다');
+  if (carn >= 5) hit('carn', '육식이 다섯 마리를 넘었습니다');
+  S.coexist = carn >= 10 && carn >= pop * 0.1 && pop - carn >= pop * 0.1 ? S.coexist + 30 : 0;
+  if (S.coexist >= 900) hit('split', '초식과 육식이 갈라져 함께 살기 시작했습니다');
 }
 
 function seedPopulation(n) {
@@ -738,11 +930,19 @@ function seedPopulation(n) {
 function reset() {
   S.tick = 0; S.creatures = []; S.foods = []; S.births = [];
   S.plantAcc = 0; S.maxGen = 0; S.selected = null;
-  S.hist = { t: [], plant: [], herb: [], carn: [] };
-  S.events = [];
+  S.hist = newHist();
+  S.events = []; S.marks = {}; S.coexist = 0;
   for (let i = 0; i < 450; i++) spawnPlant();
   seedPopulation(80);
-  logEvent('새로운 세계가 시작되었습니다 — 무작위 뇌 80개체', 'start');
+  S.founders = S.creatures.slice(0, FOUNDERS).map(c => c.g);
+  logEvent('무작위 뇌를 가진 80마리로 시작했습니다', 'start');
+}
+
+/* 순서를 지키며 제자리에서 걸러낸다 (하나씩 splice하면 매번 뒤를 전부 옮긴다) */
+function compact(a, keep) {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (keep(a[i])) { if (n !== i) a[n] = a[i]; n++; }
+  a.length = n;
 }
 
 function step() {
@@ -757,55 +957,123 @@ function step() {
     if (plantCount < st.maxPlants) { spawnPlant(); plantCount++; }
   }
   /* 그리드 갱신 */
-  foodGrid.clear();
-  for (const f of S.foods) foodGrid.insert(f);
-  creGrid.clear();
-  for (const c of S.creatures) creGrid.insert(c);
+  foodGrid.fill(S.foods);
+  creGrid.fill(S.creatures);
   /* 행동 */
   S.births = [];
   for (const c of S.creatures) if (!c.dead) updateCreature(c);
   /* 사망 정리 */
+  let died = false;
   for (let i = S.creatures.length - 1; i >= 0; i--) {
     const c = S.creatures[i];
-    if (c.dead) {
-      dropMeat(c);
-      if (S.selected === c) S.selected = null;
-      S.creatures.splice(i, 1);
-    }
+    if (!c.dead) continue;
+    died = true;
+    dropMeat(c);
+    if (S.selected === c) S.selected = null;
   }
+  if (died) compact(S.creatures, c => !c.dead);
   /* 먹힌 음식 정리 */
-  for (let i = S.foods.length - 1; i >= 0; i--)
-    if (S.foods[i].e <= 0) S.foods.splice(i, 1);
+  compact(S.foods, f => f.e > 0);
   /* 출생 */
   for (const b of S.births) S.creatures.push(b);
   S.births = [];
   /* 절멸 처리 */
   if (S.creatures.length === 0 && st.autoRestock) {
-    logEvent('절멸! 새 생명 50개체를 투입합니다', 'extinct');
+    logEvent('모두 사라져 새 생명 50마리가 들어왔습니다', 'extinct');
     seedPopulation(50);
   }
   /* 이주: 개체수가 적으면 외부에서 무작위 개체 유입 (유전 다양성 공급) */
   if (st.autoRestock && S.creatures.length > 0 && S.creatures.length < 25 && S.tick % 180 === 0) {
     seedPopulation(3);
   }
-  if (S.tick % 30 === 0) sampleStats();
-  /* 이정표 */
-  if (S.tick % 5000 === 0) {
-    let carn = 0;
-    for (const c of S.creatures) if (c.g.diet >= 0.45) carn++;
-    logEvent(`${(S.tick / 1000)}k틱 — 개체 ${S.creatures.length}, 육식 ${carn}, 세대 ${S.maxGen}`, 'milestone');
+  if (S.tick % S.hist.every === 0) sampleStats();
+  if (S.tick % 30 === 0) checkMarks();
+}
+
+/* ── 지금 정원에서 벌어지는 일 ── 세계 상태를 읽어 제목 한 줄과 설명을 고른다 */
+function story() {
+  const pop = S.creatures.length, h = S.hist, gen = S.maxGen;
+  let carn = 0;
+  for (const c of S.creatures) if (c.g.diet >= CARN_AT) carn++;
+  const skill = recent(h.skill, Math.max(3, Math.round(300 / h.every)));
+  const last = S.events.findLast ? S.events.findLast(e => e.kind === 'extinct') : null;
+  if (!pop) return { key: 'empty', title: '정원이 비었습니다', text: '실험 탭에서 새 생명이 들어오게 하거나 새 정원을 시작해 보세요.' };
+  if (last && S.tick - last.t < 900) return { key: 'extinct', title: '모두 사라져 다시 시작합니다', text: '무작위 뇌를 가진 50마리가 새로 들어왔습니다. 먹이를 찾는 뇌가 나올 때까지 또 여럿이 굶습니다.' };
+  if (gen < 3 && S.tick < 480) return { key: 'start', title: '아직 대부분 먹이를 못 찾습니다', text: '뇌가 제각각인 80마리입니다. 맴돌기만 하면 굶어 죽고, 우연히 먹이 쪽으로 도는 뇌는 살아남아 자손에게 이어집니다.' };
+  if (carn > pop / 2) return { key: 'carnrule', title: '육식이 초식보다 많아졌습니다', text: `육식 ${carn}마리, 초식 ${pop - carn}마리입니다. 식성이 고기 쪽으로 기운 자손들이 이웃과 사체를 먹으며 정원을 채웠습니다.` };
+  if (S.marks.split && carn >= pop * 0.1) return { key: 'split', title: '초식과 육식이 함께 삽니다', text: '한 무리에서 갈라져 나온 두 무리입니다. 한쪽이 늘 때 다른 쪽이 어떻게 되는지 정원 아래 그래프에서 지켜보세요.' };
+  if (carn >= 5) return { key: 'carn', title: '육식이 나타났습니다', text: `식성이 세대마다 조금씩 고기 쪽으로 옮겨 간 자손들입니다. 지금 ${carn}마리가 이웃을 사냥하고 사체를 먹습니다.` };
+  if (skill >= 0.5) return { key: 'skilled', title: '이제 먹이를 보면 곧장 갑니다', text: `아무도 가르치지 않았습니다. 먹이를 잘 찾는 뇌만 살아남아 ${gen}세대를 이어 온 결과입니다. ${S.marks.carn ? '육식은 나타났다가 다시 줄었습니다.' : '육식은 보통 이보다 늦게 나타납니다.'}` };
+  if (S.marks.find) return { key: 'wobble', title: '먹이 찾는 실력이 출렁입니다', text: '식성이 바뀌거나 먹이가 모자라면 잘 찾던 무리도 밀려납니다. 다시 오르는지 지켜보세요.' };
+  let low = pop;
+  for (let i = 0; i < h.herb.length; i++) low = Math.min(low, h.herb[i] + h.carn[i]);
+  if (pop >= low * 1.5 && gen >= 4) return { key: 'spread', title: '먹이를 찾는 무리가 퍼지고 있습니다', text: `한때 ${Math.round(low)}마리까지 줄었다가 살아남은 뇌를 물려받은 자손이 늘어 ${pop}마리가 되었습니다.` };
+  return { key: 'starve', title: '먹이를 못 찾으면 굶어 죽습니다', text: `지금 ${pop}마리가 남았습니다. 살아남은 뇌는 조금씩 바뀌며 자손에게 이어집니다.` };
+}
+
+/* ── 첫 세대와 겨루기 ──
+   같은 먹이, 같은 자리, 같은 규칙(지각·뇌·움직임·먹기). 다른 것은 뇌와 몸뿐이다. */
+const DUEL_W = 540, DUEL_H = 420, DUEL_TICKS = 720, DUEL_N = 5, DUEL_FOOD = 36;
+function makeDuel(before, now) {
+  const spots = [], food = [];
+  for (let i = 0; i < DUEL_N; i++) spots.push([60 + Math.random() * (DUEL_W - 120), 60 + Math.random() * (DUEL_H - 120), Math.random() * Math.PI * 2]);
+  for (let i = 0; i < DUEL_FOOD; i++) food.push([14 + Math.random() * (DUEL_W - 28), 14 + Math.random() * (DUEL_H - 28)]);
+  const side = genomes => ({
+    eaten: 0,
+    foods: food.map(([x, y]) => ({ x, y, e: 30, meat: false })),
+    team: spots.map(([x, y, dir], i) => {
+      const g = genomes[i % genomes.length];
+      return { g, x, y, dir, energy: 60, maxE: 100, phase: i, odo: 0, trail: [x, y],
+        act: { in: new Array(N_IN).fill(0), h: new Array(N_H).fill(0), o: new Array(N_OUT).fill(0) } };
+    })
+  });
+  return { tick: 0, sides: [side(before), side(now)] };
+}
+function stepDuel(d) {
+  d.tick++;
+  for (const s of d.sides) {
+    const grid = { cell: 1e6, cols: 1, rows: 1, cells: [s.foods] };
+    for (const c of s.team) {
+      const nf = findFood(c, grid), nfd = foundD;
+      think(c, nf, nfd, null, 1e9, d.tick);
+      c.dir += Math.tanh(c.act.o[0]) * 0.3;
+      const sp = sig(c.act.o[1]) * c.g.speed, r = 5 * c.g.size + 3;
+      c.x += Math.cos(c.dir) * sp; c.y += Math.sin(c.dir) * sp; c.odo += sp;
+      if (c.x < r) { c.x = r; c.dir = Math.PI - c.dir; }
+      if (c.x > DUEL_W - r) { c.x = DUEL_W - r; c.dir = Math.PI - c.dir; }
+      if (c.y < r) { c.y = r; c.dir = -c.dir; }
+      if (c.y > DUEL_H - r) { c.y = DUEL_H - r; c.dir = -c.dir; }
+      if (nf && nfd < r + 4) { s.foods.splice(s.foods.indexOf(nf), 1); s.eaten++; }
+      if (d.tick % 6 === 0) c.trail.push(c.x, c.y);
+    }
   }
+  return d.tick < DUEL_TICKS;
+}
+function pickSome(list, n) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+/* 지금 세대 선수는 초식에서 뽑는다 (첫 세대는 모두 초식이다) */
+function duelTeams() {
+  const herb = S.creatures.filter(c => c.g.diet < CARN_AT);
+  if (!S.founders.length || !herb.length) return null;
+  return [pickSome(S.founders, DUEL_N), pickSome(herb, DUEL_N).map(c => c.g)];
 }
 
 /* ── 직렬화 ── */
-function serialize() {
+/* v1 형식 그대로. hist·events·marks·founders와 개체의 fam은 덧붙인 칸이라 없어도 열린다.
+   small이면 자동 저장용으로 뇌 가중치를 소수 넷째 자리까지만 적는다 */
+function serialize(small) {
+  const gene = g => small ? { ...g, brain: g.brain.map(x => Math.round(x * 1e4) / 1e4) } : g;
   return JSON.stringify({
     v: 1, tick: S.tick, maxGen: S.maxGen, settings: S.settings,
     foods: S.foods,
     creatures: S.creatures.map(c => ({
-      g: c.g, x: c.x, y: c.y, dir: c.dir, energy: c.energy,
-      gen: c.gen, age: c.age, kills: c.kills, children: c.children
-    }))
+      g: gene(c.g), x: c.x, y: c.y, dir: c.dir, energy: c.energy,
+      gen: c.gen, age: c.age, kills: c.kills, children: c.children, fam: c.fam
+    })),
+    hist: S.hist, events: S.events, marks: S.marks, founders: S.founders.map(gene)
   });
 }
 function deserialize(json) {
@@ -826,250 +1094,369 @@ function deserialize(json) {
   if (!Array.isArray(d.foods) ||
       !d.foods.every(f => f && num(f.x) && num(f.y) && num(f.e) && typeof f.meat === 'boolean')) bad('foods');
   const GENES = ['hue', 'size', 'speed', 'sense', 'diet', 'reproT'];
+  const okGene = g => g && typeof g === 'object' && GENES.every(k => num(g[k])) &&
+    Array.isArray(g.brain) && g.brain.length === BRAIN_LEN && g.brain.every(num);
   const FIELDS = ['x', 'y', 'dir', 'energy', 'gen', 'age', 'kills', 'children'];
   if (!Array.isArray(d.creatures) ||
-      !d.creatures.every(c => c && c.g && typeof c.g === 'object' &&
-        FIELDS.every(k => num(c[k])) && GENES.every(k => num(c.g[k])) &&
-        Array.isArray(c.g.brain) && c.g.brain.length === BRAIN_LEN && c.g.brain.every(num))) bad('creatures');
+      !d.creatures.every(c => c && okGene(c.g) && FIELDS.every(k => num(c[k])))) bad('creatures');
 
+  /* 덧붙인 칸은 멀쩡할 때만 쓴다. 옛 파일에는 없으니 비워 두고 시작한다 */
+  const h = d.hist, n0 = h && Array.isArray(h.t) ? h.t.length : -1;
+  const histOk = n0 >= 0 && n0 <= HIST_MAX && num(h.every) && h.every >= 30 && h.every % 30 === 0 &&
+    HIST_KEYS.every(k => Array.isArray(h[k]) && h[k].length === n0 && h[k].every(num));
+  const hist = newHist();
+  if (histOk) { hist.every = h.every; for (const k of HIST_KEYS) hist[k] = h[k]; }
+  const events = Array.isArray(d.events)
+    ? d.events.filter(e => e && num(e.t) && num(e.gen) && typeof e.msg === 'string' && typeof e.kind === 'string').slice(-60)
+      .map(e => ({ t: e.t, gen: e.gen, msg: e.msg, kind: e.kind, n: num(e.n) ? e.n : 0, times: num(e.times) ? e.times : 1 }))
+    : [];
+  const marks = {};
+  if (d.marks && typeof d.marks === 'object')
+    for (const k of ['find', 'family', 'carn', 'split']) { const m = d.marks[k]; if (m && num(m.t) && num(m.gen)) marks[k] = { t: m.t, gen: m.gen }; }
+  /* 옛 파일에는 첫 세대가 없다. 첫 세대는 언제나 무작위 뇌이므로 새로 뽑아 대신한다 */
+  const founders = Array.isArray(d.founders) && d.founders.length && d.founders.every(okGene)
+    ? d.founders.slice(0, FOUNDERS) : Array.from({ length: FOUNDERS }, randomGenome);
+
+  const fams = new Map();
   const creatures = d.creatures.map(c => {
     const n = newCreature(c.g, c.x, c.y, c.energy, c.gen);
     n.dir = c.dir; n.age = c.age; n.kills = c.kills; n.children = c.children;
+    if (num(c.fam)) {   // 혈통 번호는 음수로 새로 매긴다. 앞으로 태어날 혈통의 번호와 겹치지 않게
+      if (!fams.has(c.fam)) fams.set(c.fam, -1 - fams.size);
+      n.fam = fams.get(c.fam);
+    }
     return n;
   });
   S.tick = d.tick; S.maxGen = d.maxGen;
   Object.assign(S.settings, settings);
   S.foods = d.foods; S.births = []; S.selected = null;
-  S.hist = { t: [], plant: [], herb: [], carn: [] };
-  S.events = [];
+  S.hist = hist; S.events = events; S.marks = marks; S.founders = founders; S.coexist = 0; S.plantAcc = 0;
   S.creatures = creatures;
-  logEvent('저장된 세계를 불러왔습니다', 'load');
 }
 
 /* 헤드리스(Node) 검증용 내보내기 */
 if (typeof document === 'undefined') {
-  if (typeof module !== 'undefined') module.exports = { S, step, reset, BRAIN_LEN };
+  if (typeof module !== 'undefined') module.exports = { S, step, reset, BRAIN_LEN, DEFAULTS, HIST_MAX, serialize, deserialize, recent, makeDuel, stepDuel, duelTeams, biggestFamily, logEvent, story, DUEL_FOOD };
 } else {
 /* ════════════════════════════════════════════════════════════
-   2부. UI — 렌더링, 카메라, 차트, 인스펙터
+   2부. 화면 — 정원 그리기, 카메라, 그래프, 관찰
    ════════════════════════════════════════════════════════════ */
 const $ = id => document.getElementById(id);
-const cvs = $('world'), ctx = cvs.getContext('2d');
-const cam = { x: WORLD_W / 2, y: WORLD_H / 2, z: 0.45, userMoved: false };
-let paused = false, speedMult = 1, tool = 'select', follow = false;
-let watched = null;            // 관찰 중이던 개체 (죽은 뒤 사유 안내용)
-let everSelected = false;      // 한 번이라도 생명체를 골랐으면 기본 안내 문구를 접는다
+const cvs = $('world'), ctx = cvs.getContext('2d', { alpha: false });
+const cam = { x: WORLD_W / 2, y: WORLD_H / 2, z: 0.45, fit: 0.45, userMoved: false, to: null };
+let paused = false, speedMult = 3, tool = 'select', follow = false, byFamily = false;
+let watched = null;            // 관찰하던 개체 (죽은 뒤에도 사연을 보여 준다)
+let selTrail = [];             // 관찰 중인 개체가 지나온 길
 const effects = [];            // 먹이·번개 표시
-let dirty = true, panelDirty = true;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const narrowMQ = matchMedia('(max-width: 560px)');
-const stackedMQ = matchMedia('(max-width: 899px) and (orientation: portrait)');
-const shortMQ = matchMedia('(max-height: 500px)');
-const FONT = () => getComputedStyle(document.body).fontFamily;
+let dirty = true, panelDirty = true, groundDirty = true;
+const mq = q => matchMedia(q);
+const reduceMotion = mq('(prefers-reduced-motion: reduce)');
+const darkMQ = mq('(prefers-color-scheme: dark)');
+const stackedMQ = mq('(max-width: 899px) and (orientation: portrait)');
+const put = (id, v) => { const e = $(id); v = String(v); if (e.textContent !== v) e.textContent = v; };
+const KO = n => Math.round(n).toLocaleString('ko-KR');
+
+/* ── 브라우저 저장소 (막혀 있어도 정원은 돈다) ── */
+const KEY_WORLD = 'evolution-garden:world', KEY_PREFS = 'evolution-garden:prefs';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }
+};
+function savePrefs() { store.set(KEY_PREFS, JSON.stringify({ speed: speedMult, byFamily, wide: $('main').classList.contains('wide') })); }
 
 /* ── 색: CSS 변수에서 읽어 캔버스에 쓴다 (밝은/어두운 테마 공용) ── */
-let T = {};
+let T = {}, FONT = 'sans-serif';
 function hexToRgb(h) {
-  h = h.replace('#', '');
-  if (h.length === 3) h = h.split('').map(c => c + c).join('');
-  const n = parseInt(h, 16);
+  const n = parseInt(h.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 function readTheme() {
   const cs = getComputedStyle(document.documentElement);
   const v = k => cs.getPropertyValue(k).trim();
+  FONT = getComputedStyle(document.body).fontFamily;
   T = {
-    ground: v('--ground'), arena: v('--arena'), surface: v('--surface'), raised: v('--raised'), dot: v('--dot'),
+    ground: v('--ground'), soil: v('--soil'), grass: v('--grass'), surface: v('--surface'),
     ink: v('--ink'), ink2: v('--ink-2'), ink3: v('--ink-3'), rule: v('--line-2'), ruleSoft: v('--line'),
-    herb: v('--herb'), carn: v('--carn'), plant: v('--plant'), meat: v('--meat'),
-    dark: matchMedia('(prefers-color-scheme: dark)').matches
+    herb: v('--herb'), carn: v('--carn'), plant: v('--plant'), meat: v('--meat'), pos: v('--pos'), neg: v('--neg'),
+    dark: darkMQ.matches
   };
-  T.herbRgb = hexToRgb(T.herb); T.carnRgb = hexToRgb(T.carn);
-  /* 식성 0→1 색: 초식 파랑에서 육식 빨강으로 (식물 초록과 섞이지 않게 색상환을 돌지 않는다) */
+  T.grassRgb = hexToRgb(T.grass); T.soilRgb = hexToRgb(T.soil); T.posRgb = hexToRgb(T.pos); T.negRgb = hexToRgb(T.neg);
+  /* 식성 0→1: 초식 파랑에서 육식 빨강으로 */
+  const a = hexToRgb(T.herb), b = hexToRgb(T.carn);
   T.diet = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24, a = T.herbRgb, b = T.carnRgb;
-    T.diet.push(`rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`);
-  }
-  dirty = panelDirty = true;
-  drawEmptyGlyph();
+  for (let i = 0; i <= 12; i++) T.diet.push('rgb(' + a.map((x, k) => Math.round(x + (b[k] - x) * i / 12)).join(',') + ')');
+  sprites.clear();
+  dirty = panelDirty = groundDirty = true;
 }
-const dietColor = d => T.diet[Math.round(clamp(d, 0, 1) * 24)];
+const dietBin = d => Math.round(clamp(d, 0, 1) * 12);
+const dietColor = d => T.diet[dietBin(d)];
 const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
-const bodyColor = g => `hsl(${g.hue},55%,${T.dark ? 62 : 40}%)`;
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+const familyColor = hue => `hsl(${Math.round(hue / 10) * 10},62%,${T.dark ? 64 : 38}%)`;
+const colorOf = g => byFamily ? familyColor(g.hue) : dietColor(g.diet);
+darkMQ.addEventListener('change', readTheme);
 
-/* 생명체 한 마리: 화살촉 몸(혈통 색) + 식성 점. 정원·관찰 탭 아이콘이 같은 함수를 쓴다 */
-function drawCreatureShape(c2, g, r, ringW, fill) {
-  c2.fillStyle = fill || bodyColor(g);
+/* ── 생명체 한 마리 ── 작은 딱정벌레. 초식은 동글고, 육식으로 갈수록 날씬하고 더듬이가 앞으로 뻗는다.
+   다리는 움직인 만큼 젓는다. 정원, 관찰 탭, 겨루기가 모두 이 함수를 쓴다. (0,0)이 몸 가운데, 오른쪽이 앞 */
+const FRAMES = 6;
+function drawBody(c2, r, diet, color, frame, detail) {
+  const sw = Math.sin(frame / FRAMES * 6.2832) * r * 0.24, L = r * (1.08 + 0.22 * diet), hw = r * (0.88 - 0.2 * diet);
+  c2.strokeStyle = c2.fillStyle = color; c2.lineCap = 'round';
+  c2.lineWidth = Math.max(1, r * 0.2);
   c2.beginPath();
-  c2.moveTo(r * 1.35, 0);
-  c2.lineTo(-r * 0.85, r * 0.8);
-  c2.lineTo(-r * 0.45, 0);
-  c2.lineTo(-r * 0.85, -r * 0.8);
-  c2.closePath();
-  c2.fill();
-  c2.fillStyle = dietColor(g.diet);
-  c2.strokeStyle = T.arena;
-  c2.lineWidth = ringW;
-  c2.beginPath(); c2.arc(r * 0.25, 0, r * 0.34, 0, 6.2832); c2.fill(); c2.stroke();
+  for (const y of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const x = r * (0.42 - 0.48 * i), k = sw * (i % 2 ? 1 : -1) * y;
+      c2.moveTo(x, y * hw * 0.7); c2.lineTo(x + k + r * 0.14 * (1 - i), y * (hw + r * 0.38));
+    }
+    c2.moveTo(L * 0.85, y * r * 0.2); c2.quadraticCurveTo(L + r * 0.3, y * r * 0.25, L + r * (0.45 + 0.2 * diet), y * r * (0.55 - 0.35 * diet));
+  }
+  c2.stroke();
+  c2.beginPath(); c2.ellipse(-r * 0.15, 0, L * 0.9, hw, 0, 0, 6.2832); c2.fill();
+  c2.beginPath(); c2.ellipse(L * 0.72, 0, r * (0.4 + 0.12 * diet), r * 0.46, 0, 0, 6.2832); c2.fill();
+  if (detail) {   // 등판 선
+    c2.strokeStyle = T.soil; c2.globalAlpha = 0.7; c2.lineWidth = Math.max(0.8, r * 0.1);
+    c2.beginPath(); c2.moveTo(L * 0.36, -hw * 0.82); c2.quadraticCurveTo(L * 0.5, 0, L * 0.36, hw * 0.82);
+    c2.moveTo(L * 0.43, 0); c2.lineTo(-L * 0.92, 0); c2.stroke();
+    c2.globalAlpha = 1;
+  }
 }
-function glyphCanvas(canvas, size) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(size * dpr); canvas.height = Math.round(size * dpr);
-  canvas.style.width = canvas.style.height = size + 'px';
+/* 미리 그려 둔 그림을 찍는다. 작을 때는 방향(32가지)까지 미리 돌려 두어 그대로 옮기기만 하고,
+   가까이 볼 때는 크게 그린 것을 돌려 찍는다 */
+const sprites = new Map(), DIRS = 32;
+const frameOf = c => ((c.odo / 7 + c.phase) * FRAMES / 6.2832 | 0) % FRAMES;
+function sprite(color, bin, frame, R, dir) {
+  const key = color + '|' + bin + '|' + frame + '|' + R + '|' + dir;
+  let s = sprites.get(key);
+  if (!s) {
+    if (sprites.size > 4000) sprites.clear();
+    s = document.createElement('canvas');
+    s.width = s.height = Math.ceil(R * 4) + 2;
+    const c2 = s.getContext('2d');
+    c2.translate(s.width / 2, s.height / 2);
+    if (dir) c2.rotate(dir / DIRS * 6.2832);
+    drawBody(c2, R, bin / 12, color, frame, R >= 7);
+    sprites.set(key, s);
+  }
+  return s;
+}
+function stamp(c2, c, color, x, y, r) {
+  const bin = dietBin(c.g.diet), f = frameOf(c);
+  if (r < 14) {
+    const d = ((Math.round(c.dir / 6.2832 * DIRS) % DIRS) + DIRS) % DIRS, s = sprite(color, bin, f, Math.max(3, Math.round(r)), d);
+    c2.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
+    return;
+  }
+  const R = Math.round(r / 4) * 4, k = r / R, s = sprite(color, bin, f, R, 0), cos = Math.cos(c.dir) * k, sin = Math.sin(c.dir) * k;
+  c2.setTransform(cos, sin, -sin, cos, x, y);
+  c2.drawImage(s, -s.width / 2, -s.height / 2);
+  c2.setTransform(1, 0, 0, 1, 0, 0);
+}
+function glyph(canvas, g, r) {
+  const dpr = Math.min(3, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w) return;
+  canvas.width = w * dpr; canvas.height = h * dpr;
   const c2 = canvas.getContext('2d');
-  c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c2.clearRect(0, 0, size, size);
-  return c2;
-}
-function drawEmptyGlyph() {
-  const c2 = glyphCanvas($('emptyGlyph'), 56);
-  c2.translate(28, 28); c2.rotate(-0.5);
-  drawCreatureShape(c2, { diet: 0.1 }, 13, 1.5, T.ink3);
+  c2.scale(dpr, dpr); c2.translate(w / 2 - r * 0.2, h / 2); c2.rotate(-0.35);
+  drawBody(c2, r, g.diet, colorOf(g), 1, true);
 }
 
-/* ── 크기 ── */
+/* ── 크기와 카메라 ── */
+let vw = 0, vh = 0, scale = 1, quality = Math.min(2, window.devicePixelRatio || 1);
 function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  const w = cvs.clientWidth, h = cvs.clientHeight;
-  if (!w || !h) return;
-  cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!cam.userMoved) fitView();
-  dirty = panelDirty = true;
+  vw = cvs.clientWidth; vh = cvs.clientHeight;
+  if (!vw || !vh) return;
+  scale = quality;
+  cvs.width = Math.round(vw * scale); cvs.height = Math.round(vh * scale);
+  const pad = stackedMQ.matches ? 0 : 12;
+  cam.fit = Math.min((vw - pad) / WORLD_W, (vh - pad) / WORLD_H);
+  if (!cam.userMoved) fitView(); else clampCam();
+  groundDirty = dirty = panelDirty = true;
 }
-new ResizeObserver(resize).observe(cvs);
+new ResizeObserver(() => { resize(); render(); }).observe(cvs);
 
 function fitView() {
-  const w = cvs.clientWidth, h = cvs.clientHeight;
-  if (!w || !h) return;
-  /* 위쪽 범례·시계와 아래쪽 도구 막대를 피해, 그 사이 띠에 세계 전체를 맞춘다 */
-  const box = cvs.getBoundingClientRect();
-  let top = 0, bottom = h;
-  for (const el of document.querySelectorAll('.hud > *')) {
-    const r = el.getBoundingClientRect();
-    if (r.height) top = Math.max(top, r.bottom - box.top);
-  }
-  const d = $('dock').getBoundingClientRect(), hint = $('hint');
-  if (d.height) bottom = Math.min(bottom, d.top - box.top);
-  if (!hint.hidden && !narrowMQ.matches && !shortMQ.matches) bottom = Math.min(bottom, hint.getBoundingClientRect().top - box.top);
-  top += 10; bottom -= 10;
-  const bandH = Math.max(80, bottom - top);
-  const pad = narrowMQ.matches ? 0.97 : 0.95;
-  cam.z = Math.min(w / WORLD_W, bandH / WORLD_H) * pad;
-  cam.x = WORLD_W / 2;
-  cam.y = WORLD_H / 2 - ((top + bandH / 2) - h / 2) / cam.z;
-  cam.userMoved = false;
-  dirty = true;
+  cam.z = cam.fit; cam.x = WORLD_W / 2; cam.y = WORLD_H / 2;
+  cam.userMoved = false; cam.to = null;
+  groundDirty = dirty = true; syncZoom();
 }
-
-function screenToWorld(sx, sy) {
-  return [(sx - cvs.clientWidth / 2) / cam.z + cam.x, (sy - cvs.clientHeight / 2) / cam.z + cam.y];
+/* 정원 밖 빈 땅으로 흘러가지 않게 잡아 둔다 */
+function clampCam() {
+  cam.z = clamp(cam.z, cam.fit, 5);
+  const m = 40 / cam.z, hw = vw / 2 / cam.z, hh = vh / 2 / cam.z;
+  cam.x = hw * 2 >= WORLD_W ? WORLD_W / 2 : clamp(cam.x, hw - m, WORLD_W - hw + m);
+  cam.y = hh * 2 >= WORLD_H ? WORLD_H / 2 : clamp(cam.y, hh - m, WORLD_H - hh + m);
+  if (cam.z <= cam.fit * 1.001) cam.userMoved = false;
+  groundDirty = dirty = true; syncZoom();
 }
+function syncZoom() {
+  const atFit = cam.z <= cam.fit * 1.001;
+  $('zOut').disabled = $('zFit').disabled = atFit;
+  $('zIn').disabled = cam.z >= 5;
+}
+function screenToWorld(sx, sy) { return [(sx - vw / 2) / cam.z + cam.x, (sy - vh / 2) / cam.z + cam.y]; }
 function zoomAt(sx, sy, f) {
   const [wx, wy] = screenToWorld(sx, sy);
-  cam.z = clamp(cam.z * f, 0.06, 4);
-  const [nx, ny] = screenToWorld(sx, sy);
-  cam.x += wx - nx; cam.y += wy - ny;
-  cam.userMoved = true; dirty = true;
+  cam.to = null; cam.userMoved = true;
+  cam.z = clamp(cam.z * f, cam.fit, 5);
+  if (!follow) { cam.x = wx - (sx - vw / 2) / cam.z; cam.y = wy - (sy - vh / 2) / cam.z; }
+  clampCam();
+}
+/* 고른 개체 쪽으로 부드럽게 다가간다 */
+function flyTo(c) {
+  const z = Math.max(cam.z, Math.min(2.2, cam.fit * 3.2));
+  cam.userMoved = true;
+  cam.to = { c, z, z0: cam.z, x0: cam.x, y0: cam.y, t0: performance.now(), ms: reduceMotion.matches ? 1 : 450 };
+}
+function moveCam(now) {
+  const f = cam.to;
+  if (f) {
+    const t = Math.min(1, (now - f.t0) / f.ms), k = 1 - Math.pow(1 - t, 3);
+    cam.z = f.z0 + (f.z - f.z0) * k; cam.x = f.x0 + (f.c.x - f.x0) * k; cam.y = f.y0 + (f.c.y - f.y0) * k;
+    if (t >= 1) cam.to = null;
+    clampCam();
+  } else if (follow && S.selected && (cam.x !== S.selected.x || cam.y !== S.selected.y)) {
+    cam.x = S.selected.x; cam.y = S.selected.y;
+    clampCam();
+  }
 }
 
-/* ── 세계 렌더링 ── */
+/* ── 땅: 흙, 풀이 우거진 자리, 테두리. 카메라가 움직이거나 0.6초가 지나면 다시 그려 두고 프레임마다 찍는다 ── */
+const ground = document.createElement('canvas'), gctx = ground.getContext('2d', { alpha: false });
+const meadow = document.createElement('canvas'), MW = 60, MH = 40;
+meadow.width = MW; meadow.height = MH;
+const mctx = meadow.getContext('2d'), mImg = mctx.createImageData(MW, MH);
+const mNow = new Float32Array(MW * MH), mRaw = new Float32Array(MW * MH);
+let groundAt = 0, groundTick = -1, meadowAt = -1e9;
+function growMeadow(now) {
+  if (now - meadowAt < 600) return;
+  const first = meadowAt < 0; meadowAt = now;
+  mRaw.fill(0);
+  for (const f of S.foods) if (!f.meat) mRaw[Math.min(MW - 1, f.x / 40 | 0) + Math.min(MH - 1, f.y / 40 | 0) * MW]++;
+  const [r, g, b] = T.grassRgb, [r0, g0, b0] = T.soilRgb, d = mImg.data;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    let s = 0, n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const X = x + i, Y = y + j;
+      if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;
+      const w = i || j ? 1 : 3; s += mRaw[X + Y * MW] * w; n += w;
+    }
+    const k = x + y * MW, v = Math.min(1, s / n / 1.6);
+    mNow[k] = first ? v : mNow[k] + (v - mNow[k]) * 0.4;
+    const m = mNow[k] * 0.92;
+    d[k * 4] = r0 + (r - r0) * m; d[k * 4 + 1] = g0 + (g - g0) * m; d[k * 4 + 2] = b0 + (b - b0) * m; d[k * 4 + 3] = 255;
+  }
+  mctx.putImageData(mImg, 0, 0);
+}
+function drawGround(now) {
+  if (!groundDirty && (now - groundAt < 600 || groundTick === S.tick)) return;
+  growMeadow(now);
+  groundDirty = false; groundAt = now; groundTick = S.tick;
+  if (ground.width !== cvs.width || ground.height !== cvs.height) { ground.width = cvs.width; ground.height = cvs.height; }
+  const z = cam.z * scale, x0 = cvs.width / 2 - cam.x * z, y0 = cvs.height / 2 - cam.y * z;
+  gctx.setTransform(1, 0, 0, 1, 0, 0);
+  gctx.fillStyle = T.ground; gctx.fillRect(0, 0, ground.width, ground.height);
+  gctx.imageSmoothingEnabled = true;
+  gctx.save();
+  gctx.beginPath(); gctx.rect(x0, y0, WORLD_W * z, WORLD_H * z); gctx.clip();
+  gctx.drawImage(meadow, x0, y0, WORLD_W * z, WORLD_H * z);
+  gctx.restore();
+}
+
+/* ── 정원 그리기 ── */
+let hover = null;   // 마우스 위치 (정원 좌표)
+const ZAP_R = 80, FOOD_R = 100;
 function render() {
-  const w = cvs.clientWidth, h = cvs.clientHeight;
-  const z = cam.z;
-  ctx.fillStyle = T.ground;
-  ctx.fillRect(0, 0, w, h);
-  ctx.save();
-  ctx.translate(w / 2, h / 2);
-  ctx.scale(z, z);
-  ctx.translate(-cam.x, -cam.y);
-
-  /* 보이는 범위 (화면 밖은 그리지 않는다) */
-  const vx0 = cam.x - w / 2 / z - 20, vx1 = cam.x + w / 2 / z + 20;
-  const vy0 = cam.y - h / 2 / z - 20, vy1 = cam.y + h / 2 / z + 20;
-
-  /* 세계 — 바탕, 100 단위 점 격자(거리 감각용), 가장자리 */
-  ctx.fillStyle = T.arena;
-  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-  if (100 * z >= 14) {
-    const s = 1.2 / z, gx0 = Math.max(100, Math.ceil(vx0 / 100) * 100), gy0 = Math.max(100, Math.ceil(vy0 / 100) * 100);
-    ctx.fillStyle = T.dot;
-    ctx.beginPath();
-    for (let x = gx0; x < Math.min(WORLD_W, vx1); x += 100)
-      for (let y = gy0; y < Math.min(WORLD_H, vy1); y += 100) ctx.rect(x - s, y - s, s * 2, s * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = T.rule;
-  ctx.lineWidth = 1 / z;
-  ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
-
-  /* 먹이: 종류별로 한 번에 채운다 */
-  const pr = Math.max(2.6, 1.4 / z);
-  ctx.fillStyle = T.plant;
-  ctx.beginPath();
-  for (const f of S.foods) {
-    if (f.meat || f.x < vx0 || f.x > vx1 || f.y < vy0 || f.y > vy1) continue;
-    ctx.moveTo(f.x + pr, f.y);
-    ctx.arc(f.x, f.y, pr, 0, 6.2832);
-  }
-  ctx.fill();
-  const mr = Math.max(2.6, 1.5 / z);
-  ctx.fillStyle = T.meat;
-  ctx.beginPath();
-  for (const f of S.foods) {
-    if (!f.meat || f.x < vx0 || f.x > vx1 || f.y < vy0 || f.y > vy1) continue;
-    ctx.rect(f.x - mr, f.y - mr, mr * 2, mr * 2);
-  }
-  ctx.fill();
-
-  /* 생명체 */
-  const minR = 4.6 / z;   /* 축소해도 생명체가 점으로 사라지지 않게 */
-  const ringW = Math.max(0.8, 0.6 / z);
-  for (const c of S.creatures) {
-    if (c.x < vx0 || c.x > vx1 || c.y < vy0 || c.y > vy1) continue;
-    const g = c.g, r = Math.max(5 * g.size + 3, minR);
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    if (c === S.selected) {
-      ctx.strokeStyle = T.ink3;
-      ctx.lineWidth = 1 / z;
-      ctx.setLineDash([4 / z, 4 / z]);
-      ctx.beginPath(); ctx.arc(0, 0, g.sense, 0, 6.2832); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    ctx.rotate(c.dir);
-    drawCreatureShape(ctx, g, r, ringW);
-    /* 무는 순간 */
-    if (c.bite > 12) {
-      ctx.strokeStyle = T.ink;
-      ctx.lineWidth = Math.max(1.2, 1 / z);
-      ctx.beginPath(); ctx.arc(r * 1.1, 0, r * 0.5, -1, 1); ctx.stroke();
-    }
-    ctx.rotate(-c.dir);
-    if (c === S.selected) {
-      ctx.strokeStyle = T.ink;
-      ctx.lineWidth = 2 / z;
-      ctx.beginPath(); ctx.arc(0, 0, r + 5 / z, 0, 6.2832); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /* 도구 효과 */
+  if (!vw) return;
   const now = performance.now();
+  drawGround(now);
+  const z = cam.z * scale, W = cvs.width, H = cvs.height, ox = W / 2 - cam.x * z, oy = H / 2 - cam.y * z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(ground, 0, 0);
+
+  const small = vw < 600;
+  /* 먹이: 정원 전체를 볼 때 작은 점은 귀를 깎은 네모 두 개로 (원보다 훨씬 빠르고 눈에는 같다) */
+  const d = Math.max(4, Math.round(2 * Math.max(2.9 * z, (small ? 1.25 : 1.8) * scale))), cut = Math.max(1, Math.round(d * 0.24)), h2 = d >> 1, round = d > 9 || (d > 5 && !$('zFit').disabled);
+  for (const meat of [false, true]) {
+    ctx.fillStyle = meat ? T.meat : T.plant;
+    if (!meat && round) ctx.beginPath();
+    for (let i = 0; i < S.foods.length; i++) {
+      const f = S.foods[i];
+      if (f.meat !== meat) continue;
+      const x = (f.x * z + ox | 0) - h2, y = (f.y * z + oy | 0) - h2;
+      if (x < -20 || y < -20 || x > W || y > H) continue;
+      if (meat) ctx.fillRect(x, y, d, d);
+      else if (round) { ctx.moveTo(x + d, y + h2); ctx.arc(x + h2, y + h2, d / 2, 0, 6.2832); }
+      else { ctx.fillRect(x, y + cut, d, d - cut * 2); ctx.fillRect(x + cut, y, d - cut * 2, d); }
+    }
+    if (!meat && round) ctx.fill();
+  }
+
+  const sel = S.selected;
+  if (sel) drawSenses(sel, z, ox, oy);
+
+  const minR = (small ? 4 : 5.6) * scale, edge = 60 * scale;
+  for (let i = 0; i < S.creatures.length; i++) {
+    const c = S.creatures[i], x = c.x * z + ox, y = c.y * z + oy;
+    if (x < -edge || y < -edge || x > W + edge || y > H + edge) continue;
+    if (c.dead) continue;
+    const r = Math.max((5 * c.g.size + 3) * z, minR * (0.75 + 0.25 * c.g.size));
+    stamp(ctx, c, colorOf(c.g), x, y, r);
+    if (c.bite > 11 && r > 8 * scale) {   // 무는 순간 (가까이서 볼 때만)
+      ctx.setTransform(1, 0, 0, 1, x, y);
+      ctx.strokeStyle = T.carn; ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.9, c.dir - 0.5, c.dir + 0.5); ctx.stroke();
+    }
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  if (sel) {
+    const x = (sel.x * z + ox) / scale, y = (sel.y * z + oy) / scale, r = Math.max((5 * sel.g.size + 3) * cam.z, small ? 4 : 5.6) * 1.8 + 5;
+    ctx.strokeStyle = T.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+  }
+  drawTools(now, ox / scale, oy / scale);
+}
+/* 관찰 중인 개체가 보는 것: 감각 범위, 노리는 먹이, 가까운 이웃, 지나온 길 */
+function drawSenses(c, z, ox, oy) {
+  const X = c.x * z + ox, Y = c.y * z + oy;
+  ctx.lineWidth = 1.5 * scale; ctx.lineJoin = 'round';
+  if (selTrail.length > 3) {
+    ctx.strokeStyle = colorOf(c.g); ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.moveTo(selTrail[0] * z + ox, selTrail[1] * z + oy);
+    for (let i = 2; i < selTrail.length; i += 2) ctx.lineTo(selTrail[i] * z + ox, selTrail[i + 1] * z + oy);
+    ctx.lineTo(X, Y); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = T.ink3; ctx.lineWidth = scale;
+  ctx.beginPath(); ctx.arc(X, Y, c.g.sense * z, 0, 6.2832); ctx.stroke();
+  const line = (o, color) => { ctx.strokeStyle = color; ctx.lineWidth = 1.5 * scale; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(o.x * z + ox, o.y * z + oy); ctx.stroke(); };
+  if (c.seeMate && !c.seeMate.dead) line(c.seeMate, T.ink3);
+  if (c.seeFood && c.seeFood.e > 0) line(c.seeFood, c.seeFood.meat ? T.meat : T.plant);
+}
+/* 도구가 닿는 자리와 결과 */
+function drawTools(now, ox, oy) {
+  const z = cam.z;
+  if (hover && tool !== 'select') {
+    ctx.strokeStyle = tool === 'zap' ? T.carn : T.plant; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(hover[0] * z + ox, hover[1] * z + oy, (tool === 'zap' ? ZAP_R : FOOD_R) * z, 0, 6.2832); ctx.stroke();
+  }
   for (let i = effects.length - 1; i >= 0; i--) {
-    const e = effects[i], t = (now - e.t0) / 500;
+    const e = effects[i], t = (now - e.t0) / 1300;
     if (t >= 1) { effects.splice(i, 1); continue; }
-    const k = reduceMotion.matches ? 1 : 1 - Math.pow(1 - t, 3);
-    ctx.strokeStyle = e.kind === 'zap' ? T.carn : T.plant;
-    ctx.globalAlpha = 1 - t;
-    ctx.lineWidth = 2 / z;
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * (0.35 + 0.65 * k), 0, 6.2832); ctx.stroke();
+    const x = e.x * z + ox, y = e.y * z + oy, k = reduceMotion.matches ? 1 : 1 - Math.pow(1 - Math.min(1, t * 2.4), 3);
+    const color = e.kind === 'zap' ? T.carn : T.plant;
+    ctx.globalAlpha = Math.max(0, 1 - t * 1.6) * 0.28; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, e.r * z * (0.4 + 0.6 * k), 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = Math.min(1, (1 - t) * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = `600 14px ${FONT}`; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(e.label).width + 16;
+    const lx = clamp(x - w / 2, 4, vw - w - 4), ly = clamp(y - e.r * z - 32, 4, vh - 30);
+    ctx.fillStyle = T.surface; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lx, ly, w, 26, 8); else ctx.rect(lx, ly, w, 26);
+    ctx.fill();
+    ctx.fillStyle = T.ink; ctx.textAlign = 'left'; ctx.fillText(e.label, lx + 8, ly + 14);
     ctx.globalAlpha = 1;
   }
   if (effects.length) dirty = true;
-  ctx.restore();
 }
 
 /* ── 입력: 마우스·터치(한 손가락 이동, 두 손가락 확대) ── */
@@ -1081,14 +1468,20 @@ function pinchInfo() {
   return { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
 }
 cvs.addEventListener('pointerdown', e => {
-  if (e.button !== undefined && e.button > 0) return;
+  if (e.button > 0) return;
   try { cvs.setPointerCapture(e.pointerId); } catch (_) { /* 합성 이벤트 등 */ }
   pointers.set(e.pointerId, localXY(e));
   if (pointers.size === 1) dragMoved = false;
   if (pointers.size === 2) { dragMoved = true; const p = pinchInfo(); pinchD = p.d; pinchMid = [p.mx, p.my]; }
 });
 cvs.addEventListener('pointermove', e => {
-  if (!pointers.has(e.pointerId)) return;
+  if (!pointers.has(e.pointerId)) {
+    if (e.pointerType !== 'mouse') return;
+    hover = screenToWorld(...localXY(e));
+    if (tool === 'select') cvs.classList.toggle('over', !!nearest(hover[0], hover[1]));
+    else dirty = true;
+    return;
+  }
   const prev = pointers.get(e.pointerId), cur = localXY(e);
   pointers.set(e.pointerId, cur);
   if (pointers.size === 2) {
@@ -1096,15 +1489,14 @@ cvs.addEventListener('pointermove', e => {
     if (pinchD > 0) zoomAt(p.mx, p.my, p.d / pinchD);
     cam.x -= (p.mx - pinchMid[0]) / cam.z; cam.y -= (p.my - pinchMid[1]) / cam.z;
     pinchD = p.d; pinchMid = [p.mx, p.my];
-    stopFollow();
+    stopFollow(); clampCam();
     return;
   }
   const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
   if (!dragMoved && Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'touch' ? 6 : 3)) dragMoved = true;
-  if (dragMoved) {
-    cam.x -= dx / cam.z; cam.y -= dy / cam.z;
-    cam.userMoved = true; dirty = true;
-    stopFollow();
+  if (dragMoved && cam.userMoved) {
+    cam.x -= dx / cam.z; cam.y -= dy / cam.z; cam.to = null;
+    stopFollow(); clampCam();
   }
 });
 function endPointer(e, cancelled) {
@@ -1117,6 +1509,7 @@ function endPointer(e, cancelled) {
 }
 cvs.addEventListener('pointerup', e => endPointer(e, false));
 cvs.addEventListener('pointercancel', e => endPointer(e, true));
+cvs.addEventListener('pointerleave', () => { hover = null; cvs.classList.remove('over'); dirty = true; });
 cvs.addEventListener('wheel', e => {
   e.preventDefault();
   const [mx, my] = localXY(e);
@@ -1124,356 +1517,421 @@ cvs.addEventListener('wheel', e => {
   zoomAt(mx, my, Math.exp(-clamp(dy, -120, 120) * 0.0016));
 }, { passive: false });
 
-function stopFollow() {
-  if (follow) { follow = false; $('chkFollow').checked = false; }
+function setFollow(on) { follow = on; $('chkFollow').checked = on; }
+function stopFollow() { if (follow) setFollow(false); }
+function nearest(wx, wy) {
+  let best = null, bd = 22 / cam.z + 8;
+  for (const c of S.creatures) {
+    const d = Math.hypot(c.x - wx, c.y - wy);
+    if (d < bd && !c.dead) { bd = d; best = c; }
+  }
+  return best;
 }
-
 function applyTool(wx, wy) {
+  if (tool === 'select') { pick(nearest(wx, wy), false); return; }
+  wx = clamp(wx, 0, WORLD_W); wy = clamp(wy, 0, WORLD_H);
   if (tool === 'plant') {
     for (let i = 0; i < 30; i++)
       spawnPlant(clamp(wx + gauss() * 50, 5, WORLD_W - 5), clamp(wy + gauss() * 50, 5, WORLD_H - 5));
-    logEvent('먹이 30개를 뿌렸습니다', 'food');
-    effects.push({ x: wx, y: wy, r: 110, kind: 'food', t0: performance.now() });
-  } else if (tool === 'zap') {
-    let n = 0;
-    for (const c of S.creatures) {
-      if (Math.hypot(c.x - wx, c.y - wy) < 80) { c.dead = true; c.zapped = true; n++; }
-    }
-    logEvent(n ? `번개로 ${n}개체가 사라졌습니다` : '번개가 빈 땅에 떨어졌습니다', 'zap');
-    effects.push({ x: wx, y: wy, r: 80, kind: 'zap', t0: performance.now() });
+    logEvent('먹이 30개를 뿌렸습니다', 'food', { n: 30, text: n => `먹이 ${KO(n)}개를 뿌렸습니다` });
+    effects.push({ x: wx, y: wy, r: FOOD_R, kind: 'food', t0: performance.now(), label: '먹이 30개' });
   } else {
-    let best = null, bd = 22 / cam.z + 8;
-    for (const c of S.creatures) {
-      const d = Math.hypot(c.x - wx, c.y - wy);
-      if (d < bd) { bd = d; best = c; }
-    }
-    select(best);
+    let n = 0;
+    for (const c of S.creatures)
+      if (!c.dead && Math.hypot(c.x - wx, c.y - wy) < ZAP_R) { c.dead = true; c.zapped = true; n++; }
+    if (n) logEvent(`번개로 ${n}마리가 사라졌습니다`, 'zap', { n, text: k => `번개로 ${KO(k)}마리가 사라졌습니다` });
+    effects.push({ x: wx, y: wy, r: ZAP_R, kind: 'zap', t0: performance.now(), label: n ? `${n}마리가 사라졌습니다` : '빈 땅입니다' });
+    if (S.selected && S.selected.dead) { S.selected = null; }
   }
+  groundDirty = dirty = panelDirty = true;
+}
+/* 한 마리를 관찰한다. fly면 그쪽으로 다가가 따라간다 */
+function pick(c, fly) {
+  const had = S.selected || watched;
+  S.selected = c; watched = c; selTrail = c ? [c.x, c.y] : [];
+  if (c) {
+    if (fly) { setFollow(true); flyTo(c); }
+    openPanel(); setTab('insp'); $('p-insp').scrollTop = 0;
+  } else { stopFollow(); if (had) updatePanel(); }
   dirty = panelDirty = true;
 }
-function select(c) {
-  S.selected = c; watched = c;
-  if (c) { everSelected = true; setTab('insp'); setHint(); }
-  dirty = panelDirty = true;
-}
+function unpick() { stopFollow(); watched = null; S.selected = null; dirty = panelDirty = true; updatePanel(); }
 
-/* 키보드: Space 일시정지, +/- 확대, 0 전체, 방향키 이동(정원에 포커스) */
+/* ── 키보드 ── */
 window.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  const t = e.target, tag = t.tagName;
-  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-  const onControl = typing || tag === 'BUTTON' || tag === 'A' || t.getAttribute('role') === 'tab';
+  const t = e.target, tag = t.tagName, key = e.key.toLowerCase();
+  const typing = tag === 'INPUT' && t.type !== 'checkbox';
+  const onControl = tag === 'INPUT' || tag === 'BUTTON' || tag === 'A';
   if (e.code === 'Space' && !onControl) { e.preventDefault(); togglePause(); return; }
+  if (key === 'escape' && (S.selected || watched)) { unpick(); return; }
   if (typing) return;
-  const cw = cvs.clientWidth / 2, ch = cvs.clientHeight / 2;
-  if (e.key === '+' || e.key === '=') { zoomAt(cw, ch, 1.25); e.preventDefault(); }
-  else if (e.key === '-' || e.key === '_') { zoomAt(cw, ch, 0.8); e.preventDefault(); }
-  else if (e.key === '0') { fitView(); e.preventDefault(); }
-  else if (t === cvs && e.key.startsWith('Arrow')) {
-    const step = 60 / cam.z;
-    if (e.key === 'ArrowLeft') cam.x -= step;
-    if (e.key === 'ArrowRight') cam.x += step;
-    if (e.key === 'ArrowUp') cam.y -= step;
-    if (e.key === 'ArrowDown') cam.y += step;
-    cam.userMoved = true; dirty = true; stopFollow();
-    e.preventDefault();
-  }
+  const spd = { 1: 1, 2: 3, 3: 8, 4: 25 }[key], tl = { v: 'select', f: 'plant', z: 'zap' }[key];
+  if (spd) setSpeed(spd);
+  else if (tl) setTool(tl);
+  else if (key === 'l') toggleFamily();
+  else if (key === 'p') togglePanel();
+  else if (key === '+' || key === '=') zoomAt(vw / 2, vh / 2, 1.3);
+  else if (key === '-' || key === '_') zoomAt(vw / 2, vh / 2, 1 / 1.3);
+  else if (key === '0') { stopFollow(); fitView(); }
+  else if (t === cvs && key.startsWith('arrow')) {
+    const d = 60 / cam.z;
+    cam.x += key === 'arrowleft' ? -d : key === 'arrowright' ? d : 0;
+    cam.y += key === 'arrowup' ? -d : key === 'arrowdown' ? d : 0;
+    cam.to = null; stopFollow(); clampCam();
+  } else return;
+  e.preventDefault();
 });
-$('zIn').addEventListener('click', () => zoomAt(cvs.clientWidth / 2, cvs.clientHeight / 2, 1.3));
-$('zOut').addEventListener('click', () => zoomAt(cvs.clientWidth / 2, cvs.clientHeight / 2, 1 / 1.3));
+$('zIn').addEventListener('click', () => zoomAt(vw / 2, vh / 2, 1.4));
+$('zOut').addEventListener('click', () => zoomAt(vw / 2, vh / 2, 1 / 1.4));
 $('zFit').addEventListener('click', () => { stopFollow(); fitView(); });
 
-/* ── 차트 공통 ── */
+/* ── 그래프 공통 ── */
+/* 캔버스 크기는 바뀔 때만 잰다 (그릴 때마다 재면 브라우저가 화면 배치를 다시 계산한다) */
+const sizes = new WeakMap();
+const sizer = new ResizeObserver(list => { for (const e of list) { const r = e.contentRect; sizes.set(e.target, [Math.round(r.width), Math.round(r.height)]); } panelDirty = true; });
+function sizeOf(canvas) {
+  let s = sizes.get(canvas);
+  if (!s) { sizer.observe(canvas); s = [canvas.clientWidth, canvas.clientHeight]; if (s[0]) sizes.set(canvas, s); }
+  return s;
+}
 function prep(canvas) {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const [w, h] = sizeOf(canvas);
   if (!w || !h) return null;
-  const dpr = window.devicePixelRatio || 1;
-  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const c2 = canvas.getContext('2d');
   c2.setTransform(dpr, 0, 0, dpr, 0, 0);
   c2.clearRect(0, 0, w, h);
-  c2.font = `12px ${FONT()}`;
+  c2.font = `12px ${FONT}`;
   c2.lineJoin = 'round'; c2.lineCap = 'round';
   return { c2, w, h };
 }
 function niceMax(v) {
   if (v <= 10) return 10;
   const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : 10) * p;
 }
-function emptyNote(c2, w, h, msg) {
-  c2.fillStyle = T.ink3; c2.textAlign = 'center'; c2.textBaseline = 'middle';
-  c2.fillText(msg, w / 2, h / 2);
+function text(c2, s, x, y, align, base, color) { c2.fillStyle = color || T.ink3; c2.textAlign = align; c2.textBaseline = base || 'middle'; c2.fillText(s, x, y); }
+function hline(c2, x0, x1, y, color) { y = Math.round(y) + 0.5; c2.strokeStyle = color; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(x0, y); c2.lineTo(x1, y); c2.stroke(); }
+function path(c2, n, X, Y, color, width) {
+  c2.strokeStyle = color; c2.lineWidth = width; c2.beginPath();
+  for (let i = 0; i < n; i++) i ? c2.lineTo(X(i), Y(i)) : c2.moveTo(X(i), Y(i));
+  c2.stroke();
 }
-function hline(c2, x0, x1, y) { y = Math.round(y) + 0.5; c2.beginPath(); c2.moveTo(x0, y); c2.lineTo(x1, y); c2.stroke(); }
+const line = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; return p; };
+const swatch = (color, name, v) => {
+  const d = document.createElement('div'), i = document.createElement('i'), b = document.createElement('b');
+  if (color) i.style.background = color; else i.hidden = true;
+  b.textContent = v; d.append(i, name, b); return d;
+};
+function placeTip(tip, x, w) { tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = clamp(x + 12 + tw > w ? x - 12 - tw : x + 12, 0, Math.max(0, w - tw)) + 'px'; }
 
-/* 개체 수 — 선 끝에 이름을 바로 붙이고, 가리키면 그 시점의 값을 보여 준다 */
-let popHover = null;   // 그래프 가로 위치(0~1). 기록이 쌓여도 같은 자리를 가리킨다
-function drawPop(canvas) {
-  const P = prep(canvas); if (!P) return;
-  const { c2, w, h } = P;
-  const L = 34, R = 58, Tp = 10, B = 24, pw = w - L - R, ph = h - Tp - B;
-  const hs = S.hist, n = hs.t.length;
-  const series = [
-    { data: hs.herb, color: T.herb, name: '초식', width: 2 },
-    { data: hs.carn, color: T.carn, name: '육식', width: 2 },
-    { data: hs.plant.map(v => v / 8), color: T.plant, name: '식물÷8', width: 1.5, raw: hs.plant }
-  ];
-  let max = 0;
-  for (const s of series) for (const v of s.data) if (v > max) max = v;
-  max = niceMax(max);
-  /* 눈금 */
-  c2.strokeStyle = T.ruleSoft; c2.lineWidth = 1;
-  c2.fillStyle = T.ink3; c2.textAlign = 'right'; c2.textBaseline = 'middle';
-  for (let i = 0; i <= 4; i++) {
-    const y = Tp + ph - ph * i / 4;
-    c2.strokeStyle = i ? T.ruleSoft : T.rule;
-    hline(c2, L, L + pw, y);
-    if (i % 2 === 0) c2.fillText(String(Math.round(max * i / 4)), L - 8, y);
+/* ── 역사 줄: 위 칸은 생명체, 아래 칸은 먹이. 두 칸은 눈금이 다르지만 시간은 같다 ── */
+const TL = 40, TR = 8;
+let timeHover = null;
+const EV_COLOR = { zap: 'carn', food: 'plant', extinct: 'ink', mark: 'ink', exp: 'ink3', start: 'ink3' };
+function drawTime() {
+  const cv = $('timeChart'), P = prep(cv); if (!P) return;
+  const { c2, w, h } = P, hs = S.hist, n = hs.t.length;
+  const top = 10, axis = 18, gap = 6, body = h - top - axis - gap, h1 = body * 0.66, h2 = body - h1, y2 = top + h1 + gap + h2, y1 = top + h1;
+  const x1 = w - TR, pw = x1 - TL;
+  hline(c2, TL, x1, y1, T.ruleSoft); hline(c2, TL, x1, y2, T.rule);
+  if (n < 2) { text(c2, '기록을 모으는 중', TL, h - 6, 'left'); $('timeTip').hidden = true; return; }
+  let m1 = 0, m2 = 0;
+  for (let i = 0; i < n; i++) { m1 = Math.max(m1, hs.herb[i], hs.carn[i]); m2 = Math.max(m2, hs.plant[i], hs.meat[i]); }
+  m1 = niceMax(m1); m2 = niceMax(m2);
+  hline(c2, TL, x1, top, T.ruleSoft);
+  text(c2, KO(m1), TL - 8, top + 3, 'right'); text(c2, KO(m2), TL - 8, y1 + gap + 5, 'right');
+  const t0 = hs.t[0], span = Math.max(1, hs.t[n - 1] - t0);
+  const X = i => TL + (hs.t[i] - t0) / span * pw, Xt = t => TL + clamp((t - t0) / span, 0, 1) * pw;
+  /* 세대 눈금: 서로 붙지 않을 만큼만 */
+  const gMax = hs.gen[n - 1], step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 5000].find(s => gMax / s <= Math.max(2, pw / 50)) || 10000;
+  let next = step, lastX = TL - 99;
+  if (gMax < step) text(c2, `${hs.gen[0]}세대`, TL, h - 6, 'left');
+  for (let i = 0; i < n; i++) if (hs.gen[i] >= next) {
+    const x = X(i);
+    if (x - lastX > 54) {
+      c2.strokeStyle = T.ruleSoft; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(Math.round(x) + 0.5, top); c2.lineTo(Math.round(x) + 0.5, y2); c2.stroke();
+      const label = `${KO(next)}세대`;
+      if (x + 46 < x1 + TR) { text(c2, label, x, h - 6, 'left'); lastX = x; }
+    }
+    while (next <= hs.gen[i]) next += step;
   }
-  if (n < 2) { emptyNote(c2, L + pw / 2 + L / 2, h - B / 2, '기록을 모으는 중…'); $('popTip').hidden = true; return; }
-  c2.textBaseline = 'top';
-  c2.textAlign = 'left'; c2.fillText(hs.t[0].toLocaleString(), L, Tp + ph + 8);
-  c2.textAlign = 'right'; c2.fillText(hs.t[n - 1].toLocaleString() + ' 틱', L + pw, Tp + ph + 8);
-  canvas.setAttribute('aria-label', `개체 수 선 그래프, ${hs.t[0].toLocaleString()}~${hs.t[n - 1].toLocaleString()}틱. 최근 초식 ${hs.herb[n - 1]}, 육식 ${hs.carn[n - 1]}, 식물 ${hs.plant[n - 1]}`);
-  const X = i => L + i / (n - 1) * pw, Y = v => Tp + ph - v / max * ph;
-  const ends = [];
-  for (const s of series) {
-    const d = s.data;
-    c2.strokeStyle = s.color; c2.lineWidth = s.width;
-    c2.beginPath();
-    for (let i = 0; i < n; i++) i ? c2.lineTo(X(i), Y(d[i])) : c2.moveTo(X(i), Y(d[i]));
-    c2.stroke();
-    ends.push({ y: Y(d[n - 1]), s });
+  const Y1 = a => i => y1 - a[i] / m1 * h1, Y2 = a => i => y2 - a[i] / m2 * h2;
+  path(c2, n, X, Y2(hs.plant), T.plant, 1.5); path(c2, n, X, Y2(hs.meat), T.meat, 1.5);
+  path(c2, n, X, Y1(hs.herb), T.herb, 2); path(c2, n, X, Y1(hs.carn), T.carn, 2);
+  for (const e of S.events) {
+    if (e.t < t0 || e.kind === 'start') continue;
+    c2.fillStyle = T[EV_COLOR[e.kind] || 'ink3'];
+    const x = Xt(e.t); c2.beginPath(); c2.moveTo(x - 4, 1); c2.lineTo(x + 4, 1); c2.lineTo(x, 7); c2.closePath(); c2.fill();
   }
-  /* 이름표 겹침 풀기 — 글자는 글자색, 옆의 짧은 선이 계열 색 */
-  ends.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
-  for (let i = ends.length - 1; i >= 0; i--) {
-    if (ends[i].y > Tp + ph) ends[i].y = Tp + ph;
-    if (i < ends.length - 1 && ends[i + 1].y - ends[i].y < 15) ends[i].y = ends[i + 1].y - 15;
-  }
-  c2.textAlign = 'left'; c2.textBaseline = 'middle';
-  for (const e of ends) {
-    c2.fillStyle = e.s.color; c2.fillRect(L + pw + 6, Math.round(e.y) - 1, 8, 2);
-    c2.fillStyle = T.ink2; c2.fillText(e.s.name, L + pw + 18, e.y);
-  }
-  /* 가리킨 시점 */
-  const tip = $('popTip');
-  if (popHover === null) { tip.hidden = true; return; }
-  const i = Math.round(clamp(popHover, 0, 1) * (n - 1)), x = Math.round(X(i)) + 0.5;
-  c2.strokeStyle = T.ink3; c2.lineWidth = 1;
-  c2.beginPath(); c2.moveTo(x, Tp); c2.lineTo(x, Tp + ph); c2.stroke();
-  for (const s of series) {
-    c2.fillStyle = s.color; c2.strokeStyle = T.surface; c2.lineWidth = 2;
-    c2.beginPath(); c2.arc(x, Y(s.data[i]), 4, 0, 6.2832); c2.fill(); c2.stroke();
-  }
-  tip.innerHTML = `<p class="t">${hs.t[i].toLocaleString()} 틱</p>` + series.map(s =>
-    `<div><i style="background:${s.color}"></i>${s.raw ? '식물' : s.name}<b>${(s.raw ? s.raw[i] : s.data[i]).toLocaleString()}</b></div>`).join('');
-  tip.hidden = false;
-  const tw = tip.offsetWidth;
-  tip.style.left = (x + 12 + tw > w ? x - 12 - tw : x + 12) + 'px';
+  cv.setAttribute('aria-label', `개체 수와 먹이 수의 변화, ${gMax}세대까지. 지금 초식 ${KO(hs.herb[n - 1])}, 육식 ${KO(hs.carn[n - 1])}, 식물 ${KO(hs.plant[n - 1])}, 사체 ${KO(hs.meat[n - 1])}`);
+  /* 가리킨 때 */
+  const tip = $('timeTip');
+  if (timeHover === null) { tip.hidden = true; return; }
+  const tt = t0 + timeHover * span;
+  let i = 0; while (i < n - 1 && hs.t[i] < tt) i++;
+  const x = X(i);
+  c2.strokeStyle = T.ink3; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(Math.round(x) + 0.5, top); c2.lineTo(Math.round(x) + 0.5, y2); c2.stroke();
+  const pt = (Y, color) => { c2.fillStyle = color; c2.strokeStyle = T.surface; c2.lineWidth = 2; c2.beginPath(); c2.arc(x, Y(i), 4, 0, 6.2832); c2.stroke(); c2.fill(); };
+  pt(Y1(hs.herb), T.herb); pt(Y1(hs.carn), T.carn);
+  const near = S.events.filter(e => e.kind !== 'start' && Math.abs(Xt(e.t) - x) < 7).slice(-2);
+  tip.replaceChildren(line('t', `${KO(hs.gen[i])}세대 무렵`), ...near.map(e => line('ev', e.msg)),
+    swatch(T.herb, '초식', KO(hs.herb[i])), swatch(T.carn, '육식', KO(hs.carn[i])), swatch(T.plant, '식물', KO(hs.plant[i])), swatch(T.meat, '사체', KO(hs.meat[i])));
+  placeTip(tip, x, w);
 }
-(() => {
-  const pc = $('popChart');
-  const at = e => {
-    const r = pc.getBoundingClientRect(), L = 34, R = 58, pw = r.width - L - R;
-    const f = (e.clientX - r.left - L) / pw;
-    popHover = f < -0.04 || f > 1.04 ? null : clamp(f, 0, 1);
-    drawPop(pc);
-  };
-  pc.addEventListener('pointermove', at);
-  pc.addEventListener('pointerdown', at);
-  pc.addEventListener('pointerleave', () => { popHover = null; drawPop(pc); });
-})();
+function hoverable(canvas, move, leave) {
+  const at = e => { const r = canvas.getBoundingClientRect(); move(e.clientX - r.left, e.clientY - r.top, r); };
+  canvas.addEventListener('pointermove', at);
+  canvas.addEventListener('pointerdown', at);
+  canvas.addEventListener('pointerleave', leave);
+}
+hoverable($('timeChart'), (x, y, r) => { const f = (x - TL) / (r.width - TL - TR); timeHover = f < -0.03 || f > 1.03 ? null : clamp(f, 0, 1); drawTime(); },
+  () => { timeHover = null; drawTime(); });
 
-/* 식성 분포 */
-function drawDiet(canvas) {
-  const P = prep(canvas); if (!P) return;
-  const { c2, w, h } = P;
-  const L = 34, R = 8, Tp = 20, B = 24, pw = w - L - R, ph = h - Tp - B;
-  const bins = new Array(24).fill(0);
-  for (const c of S.creatures) bins[Math.min(23, (c.g.diet * 24) | 0)]++;
-  let max = 0;
-  for (const b of bins) if (b > max) max = b;
-  const top = Math.max(5, max);
-  c2.fillStyle = T.ink3; c2.textAlign = 'right'; c2.textBaseline = 'middle';
-  c2.fillText(String(top), L - 8, Tp); c2.fillText('0', L - 8, Tp + ph);
-  c2.strokeStyle = T.ruleSoft; c2.lineWidth = 1; hline(c2, L, L + pw, Tp);
-  c2.strokeStyle = T.rule; hline(c2, L, L + pw, Tp + ph);
-  const bw = pw / 24;
-  for (let i = 0; i < 24; i++) {
+/* ── 먹이 쪽으로 가는 초식의 비율 ── 회색 선은 아무렇게나 움직일 때의 25% */
+function drawSkill() {
+  const P = prep($('skillChart')); if (!P) return;
+  const { c2, w, h } = P, a = S.hist.skill, n = a.length, t = S.hist.t;
+  const Y = v => 6 + (1 - (clamp(v, 0.1, 0.8) - 0.1) / 0.7) * (h - 12);   // 10~80%
+  hline(c2, 0, w, Y(CHANCE), T.rule);
+  text(c2, '아무렇게나 움직이면 25%', w, Y(CHANCE) + 11, 'right');
+  const now = recent(a, Math.max(3, Math.round(300 / S.hist.every)));
+  put('skillNow', n ? Math.round(now * 100) : 25);
+  if (n < 2) return;
+  const k = 5, sm = a.map((_, i) => { let s = 0, m = 0; for (let j = Math.max(0, i - k); j <= Math.min(n - 1, i + k); j++) { s += a[j]; m++; } return s / m; });
+  const X = i => (t[i] - t[0]) / Math.max(1, t[n - 1] - t[0]) * (w - 8);
+  path(c2, n, X, i => Y(sm[i]), T.ink, 2);
+  c2.fillStyle = T.ink; c2.beginPath(); c2.arc(X(n - 1), Y(sm[n - 1]), 4, 0, 6.2832); c2.fill();
+  $('skillChart').setAttribute('aria-label', `먹이 쪽으로 가는 초식의 비율. 처음 ${Math.round(sm[0] * 100)}%에서 지금 ${Math.round(now * 100)}%. 아무렇게나 움직이면 25%`);
+}
+
+/* ── 식성 ── */
+const DL = 34, DR = 4, BINS = 20;
+let dietHover = null;
+function drawDiet() {
+  const cv = $('dietChart'), P = prep(cv); if (!P) return;
+  const { c2, w, h } = P, top = 22, base = h - 22, pw = w - DL - DR, ph = base - top, bw = pw / BINS;
+  const bins = new Array(BINS).fill(0);
+  for (const c of S.creatures) bins[Math.min(BINS - 1, (c.g.diet * BINS) | 0)]++;
+  const max = niceMax(Math.max(...bins));
+  text(c2, KO(max), DL - 8, top, 'right'); text(c2, '0', DL - 8, base, 'right');
+  hline(c2, DL, w - DR, top, T.ruleSoft); hline(c2, DL, w - DR, base, T.rule);
+  for (let i = 0; i < BINS; i++) {
     if (!bins[i]) continue;
-    const bh = Math.max(2, bins[i] / top * ph), x = L + i * bw + 1, y = Tp + ph - bh, ww = bw - 2;
-    c2.fillStyle = dietColor((i + 0.5) / 24);
-    c2.beginPath();
-    if (c2.roundRect) c2.roundRect(x, y, ww, bh, [Math.min(3, ww / 2), Math.min(3, ww / 2), 0, 0]); else c2.rect(x, y, ww, bh);
+    const bh = Math.max(2, bins[i] / max * ph);
+    c2.globalAlpha = dietHover === null || dietHover === i ? 1 : 0.45;
+    c2.fillStyle = dietColor((i + 0.5) / BINS); c2.beginPath();
+    if (c2.roundRect) c2.roundRect(DL + i * bw + 1, base - bh, bw - 2, bh, [3, 3, 0, 0]); else c2.rect(DL + i * bw + 1, base - bh, bw - 2, bh);
     c2.fill();
-  }
-  /* 초식/육식 판정 기준선 (범례 집계와 같은 0.45) */
-  const tx = Math.round(L + 0.45 * pw) + 0.5;
-  c2.strokeStyle = T.ink3; c2.setLineDash([3, 3]);
-  c2.beginPath(); c2.moveTo(tx, Tp - 6); c2.lineTo(tx, Tp + ph); c2.stroke();
-  c2.setLineDash([]);
-  c2.fillStyle = T.ink3; c2.textAlign = 'left'; c2.textBaseline = 'middle';
-  c2.fillText('육식 판정 0.45', tx + 6, Tp - 10);
-  c2.textBaseline = 'top';
-  c2.textAlign = 'left'; c2.fillText('초식 0', L, Tp + ph + 8);
-  c2.textAlign = 'right'; c2.fillText('1 육식', L + pw, Tp + ph + 8);
-}
-
-/* 형질 분포 */
-function drawTraits(canvas) {
-  const P = prep(canvas); if (!P) return;
-  const { c2, w, h } = P;
-  const L = 40, R = 8, Tp = 8, B = 38, pw = w - L - R, ph = h - Tp - B;
-  const X = s => L + (s - 0.6) / 3.4 * pw, Y = z => Tp + ph - (z - 0.5) / 1.5 * ph;
-  c2.lineWidth = 1;
-  c2.fillStyle = T.ink3;
-  c2.textAlign = 'center'; c2.textBaseline = 'top';
-  for (const s of [1, 2, 3, 4]) {
-    const x = Math.round(X(s)) + 0.5;
-    c2.strokeStyle = T.ruleSoft;
-    c2.beginPath(); c2.moveTo(x, Tp); c2.lineTo(x, Tp + ph); c2.stroke();
-    c2.fillText(String(s), x, Tp + ph + 6);
-  }
-  c2.textAlign = 'right'; c2.textBaseline = 'middle';
-  for (const z of [0.5, 1, 1.5, 2]) {
-    c2.strokeStyle = z === 0.5 ? T.rule : T.ruleSoft;
-    hline(c2, L, L + pw, Y(z));
-    c2.fillText(z.toFixed(1), L - 8, Y(z));
-  }
-  c2.textAlign = 'center'; c2.textBaseline = 'bottom';
-  c2.fillText('최고 속도', L + pw / 2, h);
-  c2.save(); c2.translate(10, Tp + ph / 2); c2.rotate(-Math.PI / 2);
-  c2.textBaseline = 'middle'; c2.fillText('크기', 0, 0); c2.restore();
-  c2.globalAlpha = 0.85;
-  for (const c of S.creatures) {
-    c2.fillStyle = dietColor(c.g.diet);
-    c2.beginPath(); c2.arc(X(c.g.speed), Y(c.g.size), 3, 0, 6.2832); c2.fill();
   }
   c2.globalAlpha = 1;
-  if (S.selected) {
-    c2.strokeStyle = T.ink; c2.lineWidth = 2;
-    c2.beginPath(); c2.arc(X(S.selected.g.speed), Y(S.selected.g.size), 7, 0, 6.2832); c2.stroke();
-  }
-  if (!S.creatures.length) emptyNote(c2, L + pw / 2 + L / 2, Tp + ph, '개체가 없습니다');
+  const x = Math.round(DL + CARN_AT * pw) + 0.5;   // 초식과 육식을 나누어 세는 자리
+  c2.strokeStyle = T.ink3; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(x, 4); c2.lineTo(x, base); c2.stroke();
+  text(c2, '여기부터 육식', x + 6, 9, 'left');
+  text(c2, '풀만 먹음', DL, h - 7, 'left'); text(c2, '고기만 먹음', w - DR, h - 7, 'right');
+  const tip = $('dietTip');
+  if (dietHover === null) { tip.hidden = true; return; }
+  tip.replaceChildren(line('t', `육식 성향 ${dietHover * 5}~${dietHover * 5 + 5}%`), swatch(dietColor((dietHover + 0.5) / BINS), '개체', `${bins[dietHover]}마리`));
+  tip.style.top = '20px'; placeTip(tip, DL + (dietHover + 0.5) * bw, w);
+}
+hoverable($('dietChart'), (x, y, r) => { const f = (x - DL) / (r.width - DL - DR); dietHover = f < 0 || f >= 1 ? null : (f * BINS) | 0; drawDiet(); },
+  () => { dietHover = null; drawDiet(); });
+
+/* ── 몸 크기와 속도 ── 축은 첫 세대 평균(속도 2.0, 크기 1.0)을 1로 본 값 */
+const SPEED0 = 2, SIZE0 = 1, SENSE0 = 90, ZL = 34, ZR = 6, ZT = 8, ZB = 40;
+let traitHover = null;
+const traitXY = (g, w, h) => [ZL + (g.speed / SPEED0 - 0.3) / 1.7 * (w - ZL - ZR), h - ZB - (g.size / SIZE0 - 0.5) / 1.5 * (h - ZT - ZB)];
+function drawTraits() {
+  const cv = $('traitChart'), P = prep(cv); if (!P) return;
+  const { c2, w, h } = P;
+  for (const v of [0.5, 1, 1.5, 2]) { const y = traitXY({ speed: 1, size: v }, w, h)[1]; hline(c2, ZL, w - ZR, y, v === 0.5 ? T.rule : T.ruleSoft); text(c2, String(v), ZL - 8, y, 'right'); }
+  for (const v of [0.5, 1, 1.5, 2]) { const x = traitXY({ speed: v * SPEED0, size: 1 }, w, h)[0]; c2.strokeStyle = T.ruleSoft; c2.beginPath(); c2.moveTo(Math.round(x) + 0.5, ZT); c2.lineTo(Math.round(x) + 0.5, h - ZB); c2.stroke(); text(c2, String(v), x, h - ZB + 12, v === 2 ? 'right' : 'center'); }
+  text(c2, '세로 몸 크기 · 가로 최고 속도 (첫 세대 평균 = 1)', w - ZR, h - 7, 'right');
+  c2.globalAlpha = 0.8;
+  for (const c of S.creatures) { const [x, y] = traitXY(c.g, w, h); c2.fillStyle = colorOf(c.g); c2.beginPath(); c2.arc(x, y, 3.5, 0, 6.2832); c2.fill(); }
+  c2.globalAlpha = 1;
+  const ring = c => { const [x, y] = traitXY(c.g, w, h); c2.strokeStyle = T.ink; c2.lineWidth = 2; c2.beginPath(); c2.arc(x, y, 7, 0, 6.2832); c2.stroke(); return [x, y]; };
+  if (S.selected) ring(S.selected);
+  const tip = $('traitTip');
+  if (!traitHover || traitHover.dead) { tip.hidden = true; return; }
+  const g = traitHover.g, [x, y] = ring(traitHover);
+  tip.replaceChildren(line('t', `${traitHover.gen}세대 ${kind(g)}`), swatch('', '몸 크기', times(g.size / SIZE0)), swatch('', '최고 속도', times(g.speed / SPEED0)));
+  tip.style.top = clamp(y - 34, 0, h - 90) + 'px'; placeTip(tip, x, w);
+}
+{
+  const cv = $('traitChart');
+  const at = (x, y, r) => { let best = null, bd = 18; for (const c of S.creatures) { const [cx, cy] = traitXY(c.g, r.width, r.height), d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; best = c; } } return best; };
+  hoverable(cv, (x, y, r) => { traitHover = at(x, y, r); cv.classList.toggle('over', !!traitHover); drawTraits(); }, () => { traitHover = null; drawTraits(); });
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), c = at(e.clientX - r.left, e.clientY - r.top, r); if (c) { traitHover = null; pick(c, true); } });
 }
 
-/* ── 신경망 활성 ── */
-const IN_LABELS = ['편향', '에너지', '먹이 방향 s', '먹이 방향 c', '먹이 거리', '이웃 방향 s', '이웃 방향 c', '이웃 거리', '크기 비', '이웃 식성', '리듬', '먹이 종류'];
-const OUT_LABELS = ['회전', '추진'];
+/* ── 첫 세대와 겨루기 ── */
+let duel = null, duelOn = false;
+function drawDuel() {
+  if ($('p-evo').hidden) return;
+  if (!duel) { const g = duelTeams(); if (!g) return; duel = makeDuel(...g); duel.fresh = true; }
+  ['duelA', 'duelB'].forEach((id, k) => {
+    const cv = $(id), w = sizeOf(cv)[0]; if (!w) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), z = w * dpr / DUEL_W, H = Math.round(w * dpr * DUEL_H / DUEL_W);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== H) { cv.width = Math.round(w * dpr); cv.height = H; }
+    const c2 = cv.getContext('2d'), s = duel.sides[k];
+    c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
+    c2.lineWidth = 1.5 * dpr; c2.lineJoin = 'round'; c2.globalAlpha = 0.4; c2.strokeStyle = T.herb;
+    for (const c of s.team) { c2.beginPath(); for (let i = 0; i < c.trail.length; i += 2) c2.lineTo(c.trail[i] * z, c.trail[i + 1] * z); c2.lineTo(c.x * z, c.y * z); c2.stroke(); }
+    c2.globalAlpha = 1; c2.fillStyle = T.plant; c2.beginPath();
+    for (const f of s.foods) { c2.moveTo(f.x * z + 2.2 * dpr, f.y * z); c2.arc(f.x * z, f.y * z, 2.2 * dpr, 0, 6.2832); }
+    c2.fill();
+    for (const c of s.team) stamp(c2, c, dietColor(c.g.diet), c.x * z, c.y * z, Math.max(5, (5 * c.g.size + 3) * 0.62) * dpr);
+    put(k ? 'duelNB' : 'duelNA', s.eaten);
+  });
+}
+function startDuel() {
+  const g = duelTeams();
+  if (!g) { $('duelText').textContent = '겨룰 초식이 남아 있지 않습니다.'; return; }
+  if (!duel || !duel.fresh) duel = makeDuel(...g);
+  duel.fresh = false; duel.gen = S.maxGen; duelOn = true;
+  $('btnDuel').disabled = true;
+  $('duelText').className = ''; $('duelText').textContent = '겨루는 중';
+  if (reduceMotion.matches) { while (stepDuel(duel)); endDuel(); }
+}
+function endDuel() {
+  duelOn = false; drawDuel();
+  const [a, b] = duel.sides.map(s => s.eaten);
+  $('btnDuel').disabled = false; $('btnDuel').textContent = '다시 겨루기';
+  $('duelText').className = b > a ? 'done' : '';
+  $('duelText').textContent = b > a
+    ? (a ? `지금 세대가 ${(b / a).toFixed(1).replace('.0', '')}배를 먹었습니다` : '첫 세대는 하나도 못 먹었습니다')
+    : duel.gen < 6 ? '아직 차이가 없습니다. 몇 세대 뒤 다시 해 보세요' : '이번에는 첫 세대가 지지 않았습니다';
+}
+function resetDuel() { duel = null; duelOn = false; $('btnDuel').disabled = false; $('btnDuel').textContent = '겨루기'; $('duelText').className = ''; $('duelText').textContent = '누가 더 많이 먹을까요?'; }
+$('btnDuel').addEventListener('click', startDuel);
+
+/* ── 뇌 ── 입력 이름은 지금 느끼는 것으로 적는다 */
+const lr = v => v > 0.38 ? '오른쪽' : v < -0.38 ? '왼쪽' : '가운데', fb = v => v > 0.38 ? '앞' : v < -0.38 ? '뒤' : '옆', pct = v => Math.round(clamp(v, 0, 1) * 100) + '%';
+/* [묶음, 입력 번호, 이름, 값을 말로] — 그리는 순서. 안 보일 때는 줄표 */
+const SENSES = [
+  ['먹이', 4, '가까움', v => pct(v)], ['먹이', 3, '앞뒤', fb], ['먹이', 2, '좌우', lr], ['먹이', 11, '종류', v => v > 0 ? '고기' : '식물'],
+  ['이웃', 7, '가까움', v => pct(v)], ['이웃', 6, '앞뒤', fb], ['이웃', 5, '좌우', lr], ['이웃', 8, '몸집', v => v > 0.1 ? '더 큼' : v < -0.1 ? '더 작음' : '비슷'], ['이웃', 9, '식성', v => v >= CARN_AT * 2 - 1 ? '육식' : '초식'],
+  ['내 몸', 1, '에너지', v => pct(v)], ['내 몸', 10, '리듬', () => ''], ['내 몸', 0, '늘 켜짐', () => '']
+];
 function drawBrain(canvas, c) {
   const P = prep(canvas); if (!P) return;
-  const { c2, w, h } = P;
-  const g = c.g, act = c.act;
-  const xi = 86, xo = w - 60, xh = (xi + xo) / 2;
-  const yi = i => 12 + i * (h - 24) / (N_IN - 1);
-  const yh = j => 32 + j * (h - 64) / (N_H - 1);
-  const yo = k => h / 2 + (k - 0.5) * 72;
-  const edge = (wt, a) => rgba(wt > 0 ? T.herbRgb : T.carnRgb, a);
+  const { c2, w, h } = P, act = c.act, W = c.g.brain;
+  const sees = [act.in[4] > 0 || act.in[11] !== 0, act.in[7] > 0 || act.in[9] !== 0];
+  const rowOf = [], xi = 132, xo = w - 74, xh = (xi + xo) / 2 + 4;
+  let y = 10, last = '';
+  for (const s of SENSES) { if (s[0] !== last) { if (last) y += 12; last = s[0]; } rowOf[s[1]] = y; y += (h - 20 - 24) / 11; }
+  const yh = j => 28 + j * (h - 56) / (N_H - 1), yo = k => h / 2 + (k - 0.5) * 96;
+  const wire = (x0, y0, x1, y1, v, wt) => {
+    const a = Math.min(0.85, Math.abs(v) * 0.5); if (a < 0.06) return;
+    c2.strokeStyle = rgba(v > 0 ? T.posRgb : T.negRgb, a); c2.lineWidth = Math.min(2.6, 0.5 + Math.abs(wt));
+    c2.beginPath(); c2.moveTo(x0, y0); c2.lineTo(x1, y1); c2.stroke();
+  };
   let p = 0;
-  for (let j = 0; j < N_H; j++) {
-    for (let i = 0; i < N_IN; i++) {
-      const wt = g.brain[p++];
-      const a = Math.min(0.85, Math.abs(wt) * 0.45 * Math.abs(act.in[i]));
-      if (a < 0.05) continue;
-      c2.strokeStyle = edge(wt, a);
-      c2.lineWidth = Math.min(2.6, 0.4 + Math.abs(wt));
-      c2.beginPath(); c2.moveTo(xi, yi(i)); c2.lineTo(xh, yh(j)); c2.stroke();
-    }
-    p++; // bias
-  }
-  for (let k = 0; k < N_OUT; k++) {
-    for (let j = 0; j < N_H; j++) {
-      const wt = g.brain[p++];
-      const a = Math.min(0.9, Math.abs(wt) * 0.5 * Math.abs(act.h[j]));
-      if (a < 0.05) continue;
-      c2.strokeStyle = edge(wt, a);
-      c2.lineWidth = Math.min(2.8, 0.4 + Math.abs(wt));
-      c2.beginPath(); c2.moveTo(xh, yh(j)); c2.lineTo(xo, yo(k)); c2.stroke();
-    }
-    p++;
-  }
+  for (let j = 0; j < N_H; j++) { for (let i = 0; i < N_IN; i++, p++) wire(xi, rowOf[i], xh, yh(j), W[p] * act.in[i], W[p]); p++; }
+  for (let k = 0; k < N_OUT; k++) { for (let j = 0; j < N_H; j++, p++) wire(xh, yh(j), xo, yo(k), W[p] * act.h[j], W[p]); p++; }
   const node = (x, y, v, r) => {
-    const m = clamp(Math.abs(v), 0, 1);
-    c2.fillStyle = T.surface;
-    c2.beginPath(); c2.arc(x, y, r, 0, 6.2832); c2.fill();
-    c2.fillStyle = rgba(v >= 0 ? T.herbRgb : T.carnRgb, 0.12 + 0.88 * m);
-    c2.fill();
+    c2.fillStyle = T.surface; c2.beginPath(); c2.arc(x, y, r, 0, 6.2832); c2.fill();
+    c2.fillStyle = rgba(v >= 0 ? T.posRgb : T.negRgb, 0.1 + 0.9 * clamp(Math.abs(v), 0, 1)); c2.fill();
     c2.strokeStyle = T.rule; c2.lineWidth = 1; c2.stroke();
   };
-  c2.textBaseline = 'middle';
-  for (let i = 0; i < N_IN; i++) {
-    node(xi, yi(i), act.in[i], 4.5);
-    c2.fillStyle = T.ink2; c2.textAlign = 'right';
-    c2.fillText(IN_LABELS[i], xi - 10, yi(i));
+  last = '';
+  for (const [grp, i, name, say] of SENSES) {
+    const yy = rowOf[i], dim = (grp === '먹이' && !sees[0]) || (grp === '이웃' && !sees[1]);
+    if (grp !== last) { c2.font = `600 12px ${FONT}`; text(c2, grp, 0, yy, 'left', 'middle', T.ink); c2.font = `12px ${FONT}`; last = grp; }
+    const v = dim ? '안 보임' : say(act.in[i]);
+    if (!dim || i === 4 || i === 7) { text(c2, v ? name : name, 40, yy, 'left', 'middle', dim ? T.ink3 : T.ink2); text(c2, v, xi - 12, yy, 'right', 'middle', dim ? T.ink3 : T.ink); }
+    else text(c2, name, 40, yy, 'left', 'middle', T.ink3);
+    node(xi, yy, act.in[i], 4.5);
   }
   for (let j = 0; j < N_H; j++) node(xh, yh(j), act.h[j], 5);
-  for (let k = 0; k < N_OUT; k++) {
-    const v = Math.tanh(act.o[k]);
+  const turn = Math.tanh(act.o[0]), thrust = sig(act.o[1]);
+  const out = [['회전', turn, Math.abs(turn) < 0.12 ? '곧장' : turn > 0 ? '오른쪽' : '왼쪽'], ['속도', thrust, pct(thrust)]];
+  out.forEach(([name, v, say], k) => {
     node(xo, yo(k), v, 7);
-    c2.textAlign = 'left';
-    c2.font = `600 13px ${FONT()}`; c2.fillStyle = T.ink;
-    c2.fillText(OUT_LABELS[k], xo + 12, yo(k) - 8);
-    c2.font = `12px ${FONT()}`; c2.fillStyle = T.ink2;
-    c2.fillText((v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2), xo + 12, yo(k) + 9);
-  }
+    text(c2, name, xo + 14, yo(k) - 9, 'left', 'middle', T.ink2);
+    c2.font = `600 14px ${FONT}`; text(c2, say, xo + 14, yo(k) + 8, 'left', 'middle', T.ink); c2.font = `12px ${FONT}`;
+  });
+}
+/* 지금 하는 일을 한 문장으로 */
+function doing(c) {
+  const a = c.act.in, f = a[11] !== 0, turn = Math.tanh(c.act.o[0]), thrust = sig(c.act.o[1]);
+  const side = a[3] > TOWARD ? '바로 앞에' : a[3] < -TOWARD ? '뒤에' : a[2] > 0 ? '오른쪽에' : '왼쪽에';
+  const see = f ? `${side} ${a[11] > 0 ? '고기가' : '식물이'} 보입니다.` : '보이는 먹이가 없습니다.';
+  const how = thrust > 0.66 ? '빠르게' : thrust < 0.33 ? '천천히' : '보통 빠르기로';
+  return `${see} ${Math.abs(turn) < 0.12 ? '곧장' : (turn > 0 ? '오른쪽으로' : '왼쪽으로') + (Math.abs(turn) > 0.6 ? ' 크게' : '') + ' 돌며'} ${how} 갑니다.`;
 }
 
-/* ── 인스펙터 ── */
+/* ── 관찰 ── */
+const kind = g => g.diet >= CARN_AT ? '육식' : g.diet >= 0.25 ? '초식 (고기도 먹음)' : '초식';
+const times = v => v.toFixed(2) + '배';
 function deathReason(c) {
-  if (c.zapped) return '번개에 맞아 사라졌습니다.';
-  if (c.eaten) return '포식자에게 사냥당했습니다.';
-  if (c.age > c.maxAge) return `${c.age.toLocaleString()}틱을 살고 수명을 다했습니다.`;
-  return '에너지가 바닥나 굶어 죽었습니다.';
+  if (c.zapped) return '번개에 맞았습니다.';
+  if (c.eaten) return '다른 생명체에게 잡아먹혔습니다.';
+  if (c.age > c.maxAge) return '수명을 다했습니다.';
+  return '에너지가 떨어져 굶어 죽었습니다.';
 }
-/* 형질 한 줄: 개체군 10~90% 띠, 중앙값 눈금, 이 개체 점 */
-function quant(sorted, q) { return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1) + 0.5))] : 0; }
 function setTrack(id, val, lo, hi, all) {
-  const t = $(id), pos = v => clamp((v - lo) / (hi - lo), 0, 1) * 100;
-  const s = all.slice().sort((a, b) => a - b);
-  const a = pos(quant(s, 0.1)), b = pos(quant(s, 0.9));
+  const t = $(id), pos = v => clamp((v - lo) / (hi - lo), 0, 1) * 100, s = all.sort((a, b) => a - b);
+  const q = p => s.length ? s[Math.round(p * (s.length - 1))] : lo, a = pos(q(0.1)), b = pos(q(0.9));
   t.children[0].style.left = a + '%'; t.children[0].style.width = Math.max(1, b - a) + '%';
-  t.children[1].style.left = pos(quant(s, 0.5)) + '%';
-  t.children[2].style.left = pos(val) + '%';
+  t.children[1].style.left = pos(val) + '%';
 }
-let glyphFor = null;
-function updateInspector() {
+/* 살 날이 넉넉히 남은 개체 가운데서 고른다 (고르자마자 죽지 않게) */
+function best(score) {
+  let b = null, bs = 0;
+  for (const c of S.creatures) { const s = c.age < c.maxAge * 0.6 && c.energy > 35 && !c.dead ? score(c) : 0; if (s > bs) { bs = s; b = c; } }
+  return b;
+}
+const PICKS = {
+  kids: [c => c.children, c => `자손 ${c.children}마리`],
+  kills: [c => c.kills, c => `사냥 ${c.kills}번`],
+  gen: [c => c.gen, c => `${c.gen}세대`]
+};
+/* 뒤를 이을 개체: 살아 있는 자식, 없으면 같은 혈통에서 가장 어린 쪽 */
+function heirOf(c) {
+  /* 이어 보자마자 죽지 않게, 기운이 있고 살 날이 많이 남은 쪽 */
+  const fit = x => x.energy * (1 - x.age / x.maxAge), strong = list => list.reduce((b, x) => !b || fit(x) > fit(b) ? x : b, null);
+  const kid = strong(S.creatures.filter(x => x.parent === c.id));
+  return kid ? [kid, '자식'] : [strong(S.creatures.filter(x => x.fam === c.fam)), '후손'];
+}
+let glyphFor = '', sayAt = 0, picksAt = 0;
+function updateInspector(now) {
   const c = S.selected;
-  $('insp-empty').hidden = !!c;
-  $('insp-body').hidden = !c;
+  $('insp-empty').hidden = !!c; $('insp-body').hidden = !c;
   if (!c) {
-    glyphFor = null;
+    glyphFor = '';
+    const heir = watched && watched.dead ? heirOf(watched) : [null];
     if (watched && watched.dead) {
-      $('insp-empty-title').textContent = `개체 #${watched.id}이(가) 생을 마쳤습니다`;
-      $('insp-empty-text').textContent = `${deathReason(watched)} 자손 ${watched.children}마리를 남겼습니다. 정원에서 다른 생명체를 눌러 보세요.`;
+      put('insp-empty-title', `보던 ${watched.gen}세대 개체가 죽었습니다`);
+      put('insp-empty-text', `${deathReason(watched)} ${watched.children ? `자손 ${watched.children}마리를 남겼습니다.` : '자손은 남기지 못했습니다.'}`);
     } else {
-      $('insp-empty-title').textContent = '아직 고른 생명체가 없습니다';
-      $('insp-empty-text').textContent = '정원에서 생명체를 누르면 유전자와 신경망(뇌)이 실시간으로 움직이는 모습을 볼 수 있습니다.';
+      put('insp-empty-title', '정원에서 한 마리를 눌러 보세요');
+      put('insp-empty-text', '무엇을 보고 어떻게 움직이는지, 그때 뇌에서 어떤 신호가 흐르는지 바로 보입니다.');
     }
-    $('btnPickOld').disabled = !S.creatures.length;
+    $('btnHeir').hidden = !heir[0];
+    if (heir[0]) $('btnHeir').textContent = `${heir[1]} 이어서 보기`;
+    if (now - picksAt < 900) return;
+    picksAt = now;
+    for (const b of $('picks').querySelectorAll('button')) {
+      const [score, say] = PICKS[b.dataset.pick], p = best(score), cv = b.querySelector('canvas');
+      b.disabled = !p; b.querySelector('.v').textContent = p ? say(p) : '아직 없음';
+      if (p) glyph(cv, p.g, 8); else cv.width = 0;
+    }
     return;
   }
-  const g = c.g;
-  if (glyphFor !== c) {
-    glyphFor = c;
-    const c2 = glyphCanvas($('inspGlyph'), 48);
-    c2.translate(26, 24); c2.rotate(-0.45);
-    drawCreatureShape(c2, g, 11 * Math.min(1.2, Math.max(0.85, g.size)), 1.6);
-  }
-  $('insp-title').textContent = `개체 #${c.id}`;
-  $('insp-sub').textContent = `${c.gen}세대 · ${g.diet < 0.3 ? '초식' : g.diet < 0.6 ? '잡식' : '육식'} 성향`;
-  $('iAge').textContent = c.age.toLocaleString();
-  $('iKills').textContent = c.kills;
-  $('iKids').textContent = c.children;
-  $('iEnergy').textContent = `${Math.max(0, Math.round(c.energy))} / ${Math.round(c.maxE)}`;
-  $('bEnergy').style.width = clamp(c.energy / c.maxE * 100, 0, 100) + '%';
-  $('iDiet').textContent = '육식 ' + (g.diet * 100).toFixed(0) + '%';
-  $('iSize').textContent = g.size.toFixed(2);
-  $('iSpeed').textContent = g.speed.toFixed(2);
-  $('iSense').textContent = Math.round(g.sense);
+  const g = c.g, key = c.id + '|' + byFamily + T.dark;
+  if (glyphFor !== key) { glyphFor = key; glyph($('inspGlyph'), g, 12); }
+  put('insp-title', `${c.gen}세대 ${g.diet >= CARN_AT ? '육식' : '초식'}`);
+  put('insp-sub', `자손 ${c.children}마리 · 사냥 ${c.kills}번`);
+  if (now - sayAt > 500) { sayAt = now; put('iDoing', doing(c)); }
+  const e = clamp(c.energy / c.maxE, 0, 1), life = clamp(c.age / c.maxAge, 0, 1);
+  put('iEnergy', pct(e)); $('bEnergy').style.width = e * 100 + '%';
+  put('iAge', '수명의 ' + pct(life)); $('bAge').style.width = life * 100 + '%';
+  put('iDiet', `육식 성향 ${pct(g.diet)}`);
+  put('iSize', times(g.size / SIZE0)); put('iSpeed', times(g.speed / SPEED0)); put('iSense', times(g.sense / SENSE0));
   const pop = S.creatures;
   setTrack('tDiet', g.diet, 0, 1, pop.map(x => x.g.diet));
   setTrack('tSize', g.size, 0.5, 2, pop.map(x => x.g.size));
@@ -1481,253 +1939,305 @@ function updateInspector() {
   setTrack('tSense', g.sense, 35, 170, pop.map(x => x.g.sense));
   drawBrain($('brainCanvas'), c);
 }
-$('btnPickOld').addEventListener('click', () => {
-  let best = null;
-  for (const c of S.creatures) if (!best || c.age > best.age) best = c;
-  if (!best) return;
-  select(best);
-  cam.x = best.x; cam.y = best.y; cam.z = Math.max(cam.z, 0.9); cam.userMoved = true; dirty = true;
-});
-$('btnDeselect').addEventListener('click', () => {
-  stopFollow(); watched = null; S.selected = null;
-  dirty = panelDirty = true;
-  updatePanel();
-  $('btnPickOld').focus();
-});
+$('picks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const c = best(PICKS[b.dataset.pick][0]); if (c) pick(c, true); } });
+$('btnHeir').addEventListener('click', () => { const h = heirOf(watched)[0]; if (h) { pick(h, true); $('btnDeselect').focus({ preventScroll: true }); } });
+$('btnDeselect').addEventListener('click', () => { unpick(); $('tab-insp').focus({ preventScroll: true }); });
+$('chkFollow').addEventListener('change', e => { follow = e.target.checked; if (follow && S.selected) flyTo(S.selected); });
 
-/* ── 집계 ── */
-function updateCensus() {
-  let herb = 0, carn = 0, plant = 0, meat = 0;
-  for (const c of S.creatures) (c.g.diet < 0.45 ? herb++ : carn++);
-  for (const f of S.foods) f.meat ? meat++ : plant++;
-  $('sTick').textContent = S.tick.toLocaleString();
-  $('sPop').textContent = S.creatures.length;
-  $('sHerb').textContent = herb;
-  $('sCarn').textContent = carn;
-  $('sPlant').textContent = plant;
-  $('sMeat').textContent = meat;
-  $('sGen').textContent = S.maxGen;
-}
-let lastLogKey = '';
-function updatePanel() {
-  if (!$('p-stats').hidden) {
-    drawPop($('popChart'));
-    drawDiet($('dietChart'));
-    drawTraits($('traitChart'));
-    const key = S.events.map(e => e.t + e.msg).join('|');
-    if (key !== lastLogKey) {
-      lastLogKey = key;
-      const ol = $('log');
-      ol.textContent = '';
-      for (const e of S.events.slice().reverse()) {
-        const li = document.createElement('li');
-        const k = document.createElement('i'); k.className = 'k ' + (e.kind || '');
-        const t = document.createElement('span'); t.className = 't'; t.textContent = e.t.toLocaleString() + ' 틱';
-        const m = document.createElement('span'); m.className = 'm'; m.textContent = e.msg;
-        li.append(k, t, m); ol.append(li);
-      }
-    }
+/* ── 진화 탭 ── */
+const MARKS = [['find', '초식 절반이 먹이 쪽으로 곧장 간다'], ['family', '한 조상의 자손이 절반을 넘는다'], ['carn', '육식이 다섯 마리를 넘는다'], ['split', '초식과 육식이 갈라져 함께 산다']];
+let storyKey = '', storyAt = -1e9, logKey = '', marksKey = '';
+function updateStory(now) {
+  put('sGen', KO(S.maxGen));
+  const s = story();
+  if (s.key !== storyKey ? now - storyAt > 2500 : now - storyAt > 1500) {
+    if (s.key !== storyKey) { storyKey = s.key; $('storyTitle').textContent = s.title; }
+    storyAt = now;
+    put('storyText', s.text);
+    $('btnFast').hidden = speedMult === 25 || !['skilled', 'wobble', 'carn'].includes(s.key);
   }
-  if (!$('p-insp').hidden) updateInspector();
+}
+function updateLists() {
+  let key = JSON.stringify(S.marks);
+  if (key !== marksKey) {
+    marksKey = key;
+    $('marks').replaceChildren(...MARKS.map(([k, name]) => {
+      const m = S.marks[k], li = document.createElement('li');
+      li.className = m ? 'done' : '';
+      li.innerHTML = '<span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span></span><span class="when"></span>';
+      li.children[1].textContent = name; li.children[2].textContent = m ? `${m.gen}세대` : '아직';
+      return li;
+    }));
+  }
+  key = S.events.map(e => e.t + e.msg).join('|');
+  if (key !== logKey) {
+    logKey = key;
+    $('log').replaceChildren(...S.events.slice(-14).reverse().map(e => {
+      const li = document.createElement('li'), k = document.createElement('i'), t = document.createElement('span'), m = document.createElement('span');
+      k.className = 'k ' + e.kind; t.className = 't'; t.textContent = `${KO(e.gen)}세대`; m.textContent = e.msg;
+      li.append(k, t, m); return li;
+    }));
+  }
+}
+function updateTally() {
+  let herb = 0, carn = 0, plant = 0;
+  for (const c of S.creatures) (c.g.diet < CARN_AT ? herb++ : carn++);
+  for (const f of S.foods) if (!f.meat) plant++;
+  put('sHerb', KO(herb)); put('sCarn', KO(carn));
+  put('sPlant', KO(plant)); put('sMeat', KO(S.foods.length - plant));
+}
+let drawnSample = '';
+function updatePanel(force) {
+  const now = performance.now(), sample = S.hist.t.length + '|' + S.tick + '|' + S.hist.every;
+  if (!$('p-evo').hidden) {
+    updateStory(now); updateLists();
+    if (force || sample !== drawnSample) { drawSkill(); drawDiet(); drawTraits(); }
+    if (!duelOn && (!duel || force)) drawDuel();
+  }
+  if (!$('p-insp').hidden) updateInspector(now);
+  drawnSample = sample;
 }
 
-/* ── 탭 (방향키로 이동 가능한 tablist) ── */
+/* ── 탭과 패널 ── */
 const tabs = [...document.querySelectorAll('[role=tab]')];
 function setTab(name, focus) {
   for (const b of tabs) {
     const on = b.dataset.p === name;
-    b.setAttribute('aria-selected', on);
-    b.tabIndex = on ? 0 : -1;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
     $('p-' + b.dataset.p).hidden = !on;
     if (on && focus) b.focus();
   }
-  panelDirty = true;
-  updatePanel();
+  picksAt = 0; updatePanel(true);
 }
 tabs.forEach((b, i) => {
   b.addEventListener('click', () => setTab(b.dataset.p));
   b.addEventListener('keydown', e => {
-    let j = null;
-    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
-    else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
-    else if (e.key === 'Home') j = 0;
-    else if (e.key === 'End') j = tabs.length - 1;
-    if (j !== null) { e.preventDefault(); setTab(tabs[j].dataset.p, true); }
+    const j = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (j !== undefined) { e.preventDefault(); setTab(tabs[j].dataset.p, true); }
   });
 });
-new ResizeObserver(() => { panelDirty = true; }).observe(document.querySelector('.panel'));
+new ResizeObserver(() => { panelDirty = true; }).observe($('panel'));
+function setWide(on) {
+  $('main').classList.toggle('wide', on);
+  $('btnPanel').setAttribute('aria-expanded', !on); $('btnPanel').title = on ? '옆 패널 펴기 (P)' : '옆 패널 접기 (P)';
+  panelDirty = true;
+}
+function togglePanel() { setWide(!$('main').classList.contains('wide')); savePrefs(); }
+function openPanel() { if ($('main').classList.contains('wide')) togglePanel(); }
+$('btnPanel').addEventListener('click', togglePanel);
+/* 세로 화면에서는 보기 버튼을 머리 막대로 옮겨 조작 줄을 한 줄로 지킨다 */
+function placeView() { (stackedMQ.matches ? $('bar') : $('ctl')).append($('view')); }
+stackedMQ.addEventListener('change', placeView);
 
 /* ── 재생·속도·도구 ── */
 function togglePause() {
   paused = !paused;
-  const b = $('btnPause'), label = paused ? '재생' : '일시정지';
+  const b = $('btnPause'), label = paused ? '재생' : '멈추기';
   b.querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause');
-  b.querySelector('span').textContent = label;
-  b.setAttribute('aria-label', label);
-  b.title = label + ' (Space)';
-  $('pausedTag').hidden = !paused;
+  b.setAttribute('aria-label', label); b.title = label + ' (Space)';
+  $('stopped').hidden = !paused;
 }
 $('btnPause').addEventListener('click', togglePause);
-
-document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => {
-  speedMult = +b.dataset.s;
-  document.querySelectorAll('.spd').forEach(x => x.setAttribute('aria-pressed', x === b));
-}));
-
-/* 재생·배속 자리: 세로 화면에선 머리 막대, 그 밖에는 정원 아래 도구 막대 */
-function placeTransport() {
-  const tr = $('transport');
-  if (stackedMQ.matches) document.querySelector('.bar').insertBefore(tr, document.querySelector('.src'));
-  else $('dock').prepend(tr);
-  $('dockSep').hidden = stackedMQ.matches;
-  document.body.classList.toggle('dock-transport', !stackedMQ.matches);
-  if (!cam.userMoved) requestAnimationFrame(fitView);
+function setSpeed(n) {
+  speedMult = n; lag = 1; acc = 0;
+  document.querySelectorAll('.spd').forEach(x => x.setAttribute('aria-pressed', +x.dataset.s === n));
+  $('btnFast').hidden = $('btnFast').hidden || n === 25;
+  savePrefs();
 }
-stackedMQ.addEventListener('change', placeTransport);
-/* 시계(틱·개체·세대): 폰에선 정원 위 한 줄을 범례에 양보하고 통계 탭 맨 위로 */
-function placeClock() {
-  const clk = document.querySelector('.clock');
-  if (narrowMQ.matches || shortMQ.matches) $('p-stats').prepend(clk);
-  else document.querySelector('.hud').append(clk);
-  if (!cam.userMoved) requestAnimationFrame(fitView);
+document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => { setSpeed(+b.dataset.s); if (paused) togglePause(); }));
+$('btnFast').addEventListener('click', () => { setSpeed(25); if (paused) togglePause(); $('btnFast').hidden = true; $('p-evo').focus({ preventScroll: true }); });
+function toggleFamily() {
+  byFamily = !byFamily; $('btnColor').setAttribute('aria-pressed', byFamily);
+  say(byFamily ? '같은 조상의 자손은 비슷한 색입니다' : '파랑은 초식, 빨강은 육식입니다');
+  savePrefs(); dirty = true; updatePanel(true);
 }
-narrowMQ.addEventListener('change', placeClock);
-shortMQ.addEventListener('change', placeClock);
-
-const HINTS = {
-  select: () => narrowMQ.matches || shortMQ.matches
-    ? '<b>생명체를 누르면</b> 뇌가 보입니다'
-    : '<b>생명체를 누르면</b> 유전자와 뇌가 보입니다. 드래그로 이동, 휠로 확대',
-  plant: () => '<b>먹이</b> 누른 자리 둘레에 식물 30개를 뿌립니다',
-  zap: () => '<b>번개</b> 누른 자리 반경 80 안의 생명체가 사라집니다'
-};
-function setHint() {
+$('btnColor').addEventListener('click', toggleFamily);
+let hintTimer = 0;
+function say(msg) {
   const h = $('hint');
-  h.innerHTML = HINTS[tool]();
-  h.hidden = tool === 'select' && everSelected;
+  h.textContent = msg; h.hidden = false; h.classList.remove('out');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { h.classList.add('out'); hintTimer = setTimeout(() => { h.hidden = true; }, 260); }, 3200);
 }
-narrowMQ.addEventListener('change', setHint);
-shortMQ.addEventListener('change', setHint);
-document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => {
-  tool = b.dataset.t;
-  document.querySelectorAll('.tool').forEach(x => x.setAttribute('aria-pressed', x === b));
-  cvs.className = 'tool-' + tool;
-  setHint();
-}));
+const HINTS = { select: '생명체를 누르면 뇌와 몸이 보입니다', plant: '누른 자리에 먹이 30개를 뿌립니다', zap: '누른 자리의 생명체가 사라집니다' };
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tool').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
+  cvs.className = 'tool-' + t; dirty = true;
+  say(HINTS[t]);
+}
+document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.t)));
 
-/* ── 세계 파일 ── */
-function status(msg, err) {
-  const s = $('fileStatus');
-  s.textContent = msg; s.classList.toggle('err', !!err);
+/* ── 실험 ── */
+const SLIDERS = [
+  ['rPlant', 'vPlant', 'plantRate', v => `1초에 ${KO(v * 60)}개`], ['rMaxP', 'vMaxP', 'maxPlants', v => `${KO(v)}개`],
+  ['rMut', 'vMut', 'mutRate', v => `${Math.round(v * 100)}%`], ['rCap', 'vCap', 'popCap', v => `${KO(v)}마리`]
+];
+const PRESETS = {
+  famine: ['기근', { plantRate: 0.5 }], feast: ['풍요', { plantRate: 3.5, maxPlants: 1500, popCap: 400 }],
+  nomut: ['돌연변이 없음', { mutRate: 0 }], himut: ['돌연변이 폭주', { mutRate: 0.25 }]
+};
+const NUMS = SLIDERS.map(s => s[2]);
+const sameAs = o => NUMS.every(k => S.settings[k] === o[k]);
+function syncSettings() {
+  for (const [rid, vid, key, fmt] of SLIDERS) {
+    const r = $(rid), v = S.settings[key], f = x => (x - r.min) / (r.max - r.min);
+    r.value = v; $(vid).textContent = fmt(v); r.setAttribute('aria-valuetext', fmt(v));
+    r.style.setProperty('--fill', clamp(f(v), 0, 1) * 100 + '%'); r.parentElement.style.setProperty('--def', f(DEFAULTS[key]));
+  }
+  $('chkRestock').checked = S.settings.autoRestock;
+  $('btnDefaults').hidden = sameAs(DEFAULTS);
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', sameAs({ ...DEFAULTS, ...PRESETS[b.dataset.x][1] }));
 }
-$('btnReset').addEventListener('click', () => {
-  if (!confirm('세계를 처음부터 다시 시작할까요? 지금까지의 진화는 사라집니다.')) return;
-  reset(); watched = null;
-  status('새 세계를 시작했습니다.');
-  dirty = panelDirty = true;
+for (const [rid, , key] of SLIDERS) {
+  $(rid).addEventListener('input', e => { S.settings[key] = +e.target.value; syncSettings(); });
+  $(rid).addEventListener('change', () => logEvent('환경을 바꿨습니다', 'exp', { n: 0, text: () => '환경을 바꿨습니다' }));
+}
+function setEnv(o, msg) { for (const k of NUMS) S.settings[k] = ({ ...DEFAULTS, ...o })[k]; logEvent(msg, 'exp'); syncSettings(); panelDirty = true; }
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [name, o] = PRESETS[b.dataset.x];
+  if (b.getAttribute('aria-pressed') === 'true') { setEnv({}, '환경을 처음 상태로 돌렸습니다'); say('환경을 처음 상태로 돌렸습니다'); }
+  else { setEnv(o, `실험: ${name}`); say(`${name} 실험을 시작했습니다`); }
 });
+$('btnDefaults').addEventListener('click', () => { setEnv({}, '환경을 처음 상태로 돌렸습니다'); $('rPlant').focus(); });
+$('chkRestock').addEventListener('change', e => { S.settings.autoRestock = e.target.checked; });
+
+/* ── 저장과 이어 보기 ── */
+let toastTimer = 0;
+function toast(msg, label, act) {
+  $('toastText').textContent = msg; $('toastBtn').hidden = !label; $('toastBtn').textContent = label || ''; $('toastBtn').onclick = () => { $('toast').hidden = true; act(); };
+  $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 9000);
+}
+function status(msg, err) { const s = $('fileStatus'); s.textContent = msg; s.classList.toggle('err', !!err); }
+let savedTick = -1, savedAt = performance.now();
+function autosave() {
+  savedAt = performance.now();
+  if (S.tick === savedTick) return;
+  savedTick = S.tick;
+  const ok = store.set(KEY_WORLD, serialize(true));
+  $('autoNote').textContent = ok ? `이 브라우저에 자동으로 저장되어 다음에 이어집니다. 마지막 저장 ${new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}`
+    : '이 브라우저에는 저장할 수 없습니다. 이어서 보려면 파일로 저장해 두세요';
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); lastT = performance.now(); acc = 0; });
+window.addEventListener('pagehide', autosave);
+
+/* 세계가 통째로 바뀐 뒤 화면을 맞춘다 */
+function worldChanged() {
+  watched = null; S.selected = null; selTrail = []; stopFollow(); fitView(); resetDuel(); syncSettings();
+  storyKey = logKey = marksKey = ''; storyAt = meadowAt = -1e9; traitHover = null; effects.length = 0;
+  groundDirty = dirty = panelDirty = true; savedTick = -1;
+  updateTally(); drawTime(); updatePanel(true);
+}
+function newGarden() {
+  const before = serialize(), gen = S.maxGen;
+  const keep = { ...S.settings };
+  reset(); S.settings = keep; worldChanged(); autosave();
+  setTab('evo'); status('');
+  toast('새 정원을 시작했습니다', `${gen}세대 정원으로 되돌리기`, () => { deserialize(before); worldChanged(); autosave(); });
+}
+$('btnReset').addEventListener('click', newGarden);
 $('btnSave').addEventListener('click', () => {
-  const blob = new Blob([serialize()], { type: 'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `진화의정원_${S.tick}틱.json`;
+  a.href = URL.createObjectURL(new Blob([serialize()], { type: 'application/json' }));
+  a.download = `진화의정원_${S.maxGen}세대.json`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  status(`${S.tick.toLocaleString()}틱 시점의 세계를 파일로 저장했습니다.`);
+  status(`${KO(S.maxGen)}세대 정원을 파일로 저장했습니다.`);
 });
-$('btnLoad').addEventListener('click', () => $('fileLoad').click());
-$('fileLoad').addEventListener('change', e => {
-  const f = e.target.files[0];
+function openFile(f) {
   if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
+    const before = serialize();
     try {
-      deserialize(rd.result); syncSettingsUI(); watched = null;
-      status(`'${f.name}'을(를) 불러왔습니다.`);
+      deserialize(rd.result); worldChanged(); autosave();
+      status(`${f.name} 파일을 열었습니다.`);
+      toast(`${KO(S.maxGen)}세대 정원을 열었습니다`, '되돌리기', () => { deserialize(before); worldChanged(); autosave(); status(''); });
     } catch (err) {
-      status('파일을 읽을 수 없습니다: ' + (err instanceof SyntaxError ? 'JSON 형식이 아닙니다' : err.message) + '. 이 정원에서 저장한 .json 파일인지 확인해 주세요.', true);
+      status((err instanceof SyntaxError ? '저장 파일이 아닙니다.' : err.message + '.') + ' 이 정원에서 저장한 .json 파일인지 확인해 주세요.', true);
+      openPanel(); setTab('set'); $('fileStatus').scrollIntoView({ block: 'nearest' });
     }
-    dirty = panelDirty = true;
   };
   rd.onerror = () => status('파일을 여는 중 문제가 생겼습니다. 다시 시도해 주세요.', true);
   rd.readAsText(f);
-  e.target.value = '';
-});
-$('chkFollow').addEventListener('change', e => { follow = e.target.checked; if (follow) cam.userMoved = true; });
-
-/* ── 설정 슬라이더 ── */
-const FMT = { plantRate: x => x.toFixed(1), maxPlants: x => x, mutRate: x => (x * 100).toFixed(0) + '%', popCap: x => x };
-const fillRange = r => r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
-function bindSlider(rid, vid, key) {
-  const r = $(rid), v = $(vid);
-  r.addEventListener('input', () => {
-    S.settings[key] = +r.value;
-    v.textContent = FMT[key](+r.value);
-    fillRange(r);
-  });
 }
-bindSlider('rPlant', 'vPlant', 'plantRate');
-bindSlider('rMaxP', 'vMaxP', 'maxPlants');
-bindSlider('rMut', 'vMut', 'mutRate');
-bindSlider('rCap', 'vCap', 'popCap');
-$('chkRestock').addEventListener('change', e => S.settings.autoRestock = e.target.checked);
-function syncSettingsUI() {
-  for (const [rid, vid, key] of [['rPlant', 'vPlant', 'plantRate'], ['rMaxP', 'vMaxP', 'maxPlants'], ['rMut', 'vMut', 'mutRate'], ['rCap', 'vCap', 'popCap']]) {
-    $(rid).value = S.settings[key]; $(vid).textContent = FMT[key](S.settings[key]); fillRange($(rid));
-  }
-  $('chkRestock').checked = S.settings.autoRestock;
-}
+$('btnLoad').addEventListener('click', () => $('fileLoad').click());
+$('fileLoad').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
+const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+window.addEventListener('dragover', e => { if (hasFile(e)) { e.preventDefault(); $('drop').hidden = false; } });
+window.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').hidden = true; });
+window.addEventListener('drop', e => { if (hasFile(e)) { e.preventDefault(); $('drop').hidden = true; openFile(e.dataTransfer.files[0]); } });
 
 /* ── 메인 루프 ──
-   시뮬레이션은 화면 주사율과 무관하게 초당 60틱 × 배속으로 돈다(120Hz 화면에서 두 배로 빨라지지 않게).
-   일시정지 중에 바뀐 것이 없으면 다시 그리지 않고, 탭이 숨겨지면 requestAnimationFrame이 멈춘다. */
+   시뮬레이션은 화면 주사율과 무관하게 초당 60틱 × 배속으로 돈다.
+   계산은 프레임마다 정해진 시간까지만 한다. 빠른 배속에서는 그 시간을 늘려 기기가 낼 수 있는 만큼 앞으로 간다.
+   그리기가 오래 걸리는 기기에서는 정원 해상도를 한 단계씩 낮춘다. */
 const TICK_MS = 1000 / 60;
-let acc = 0, lastT = performance.now(), lastPanel = 0, lastTickDrawn = -1;
+let acc = 0, lastT = performance.now(), lastPanel = 0, lastTally = 0, drawnTick = -1, drawnHist = '';
+let lag = 1, lagT = 0, lagTicks = 0, slow = 0;
 function loop(now) {
   const dt = Math.min(250, now - lastT);
   lastT = now;
   if (!paused) {
     acc += dt / TICK_MS * speedMult;
-    /* 따라잡기는 한 프레임 몫까지만, 계산은 프레임당 14ms까지만 — 느린 기기에서 프레임이 밀려 쌓이지 않게 */
-    const maxSteps = Math.ceil(speedMult * 1.5);
-    let n = Math.floor(acc);
-    if (n > maxSteps) { n = maxSteps; acc = 0; } else acc -= n;
-    const t0 = performance.now();
-    let done = 0;
+    let n = Math.floor(acc), done = 0;
+    const most = Math.ceil(speedMult * 6), budget = speedMult >= 8 ? 24 : 12, t0 = performance.now();
+    if (n > most) { n = most; acc = 0; } else acc -= n;
     while (done < n) {
       step(); done++;
-      if (performance.now() - t0 > 14) { acc = 0; break; }
+      if (S.selected && S.tick % 4 === 0) { selTrail.push(S.selected.x, S.selected.y); if (selTrail.length > 120) selTrail.splice(0, 2); }
+      if (performance.now() - t0 > budget) { acc = 0; break; }
     }
     if (done) dirty = true;
+    lagTicks += done; lagT += dt;
+    if (lagT > 1500) { lag = lagTicks * TICK_MS / lagT / speedMult; lagTicks = lagT = 0; }
   }
-  if (follow && S.selected) {
-    if (cam.x !== S.selected.x || cam.y !== S.selected.y) { cam.x = S.selected.x; cam.y = S.selected.y; dirty = true; }
+  if (duelOn) { let on = true; for (let i = Math.min(8, Math.max(1, Math.round(dt / TICK_MS * 2))); i > 0 && on; i--) on = stepDuel(duel); if (on) drawDuel(); else endDuel(); }
+  moveCam(now);
+  if (dirty) {
+    dirty = false;
+    const t = performance.now();
+    render();
+    slow = slow * 0.9 + (performance.now() - t) * 0.1;
+    if (slow > 9 && quality > 1) { quality = quality > 1.5 ? 1.5 : 1; slow = 0; resize(); render(); }
   }
-  if (dirty) { dirty = false; render(); }
-  if (S.tick !== lastTickDrawn || panelDirty) {
-    if (now - lastPanel > 110 || panelDirty) {
-      lastPanel = now; lastTickDrawn = S.tick; panelDirty = false;
-      updateCensus();
-      updatePanel();
+  if (S.tick !== drawnTick || panelDirty) {
+    if (now - lastTally > 200 || panelDirty) {
+      lastTally = now;
+      updateTally();
+      const h = S.tick + '|' + S.hist.t.length + '|' + S.hist.t[S.hist.t.length - 1];
+      if (h.split('|').slice(1).join() !== drawnHist || panelDirty) { drawnHist = h.split('|').slice(1).join(); drawTime(); }
+      const late = !paused && lag < 0.75;
+      $('lag').hidden = !late;
+      if (late) $('lag').textContent = ` · 이 기기에서는 ${Math.max(1, lag * speedMult).toFixed(lag * speedMult < 10 ? 1 : 0)}배속까지 납니다`;
     }
+    if (now - lastPanel > ($('p-insp').hidden ? 480 : 120) || panelDirty) { const f = panelDirty; lastPanel = now; drawnTick = S.tick; panelDirty = false; updatePanel(f); }
   }
+  if (now - savedAt > 20000) autosave();
   requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange', () => { lastT = performance.now(); acc = 0; });
 
 /* ── 시작 ── */
-readTheme();
-reset();
-syncSettingsUI();
-setHint();
-placeTransport();
-placeClock();
-resize();
-updateCensus();
-updatePanel();
-if (document.fonts) document.fonts.ready.then(() => { dirty = panelDirty = true; if (!cam.userMoved) fitView(); });
+{
+  let p = {};
+  try { p = JSON.parse(store.get(KEY_PREFS)) || {}; } catch (_) { /* 깨진 값은 버린다 */ }
+  readTheme();
+  /* 처음 온 사람은 3배속: 30초면 굶어 죽고, 살아남고, 퍼지는 과정이 한 바퀴 돈다 */
+  speedMult = [1, 3, 8, 25].includes(p.speed) ? p.speed : reduceMotion.matches ? 1 : 3;
+  byFamily = p.byFamily === true; $('btnColor').setAttribute('aria-pressed', byFamily);
+  if (p.wide === true) setWide(true);
+  document.querySelectorAll('.spd').forEach(x => x.setAttribute('aria-pressed', +x.dataset.s === speedMult));
+  let resumed = false;
+  const saved = store.get(KEY_WORLD);
+  if (saved) try { deserialize(saved); resumed = S.creatures.length > 0 && S.maxGen > 0; } catch (_) { /* 깨진 저장은 버리고 새로 시작 */ }
+  if (!resumed) reset();
+  placeView(); resize(); worldChanged();
+  if (resumed) toast(`지난번 ${KO(S.maxGen)}세대에서 이어집니다`, '새로 시작', newGarden);
+}
+if (document.fonts) document.fonts.ready.then(() => { panelDirty = true; });
 requestAnimationFrame(t => { lastT = t; loop(t); });
-} /* end DOM branch */
+} /* 화면 부분 끝 */
 </script>
 </body>
 </html>
